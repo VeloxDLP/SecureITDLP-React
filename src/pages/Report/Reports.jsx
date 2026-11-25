@@ -734,24 +734,22 @@ export default function ReportCenter() {
                     `}
                   />
 
-                  <input
-                    autoFocus
-                    value={query}
-                    onChange={(e) =>
-                      setQuery(e.target.value)
-                    }
-                    placeholder="Search…"
-                    className={`
-                      w-full pl-7 pr-3 py-1.5
-                      text-[12px] rounded-lg outline-none
-                      border transition-all duration-150
-                      ${
-                        dropdownDark
-                          ? "bg-[#2a2a2a] border-white/[0.08] text-[#d0d0d0] placeholder-[#555]"
-                          : "bg-slate-50 border-slate-200 text-slate-700 placeholder-slate-400"
-                      }
-                    `}
-                  />
+          <input
+  autoFocus
+  value={query}
+  onChange={(e) => setQuery(e.target.value)}
+  placeholder="Search…"
+  className={`
+    w-full pl-7 pr-3 py-1.5
+    text-[12px] rounded-lg outline-none
+    border transition-all duration-150
+    ${
+      dropdownDark
+        ? "bg-[#020617] border-white/[0.08] text-[#d0d0d0] placeholder-[#555]"
+        : "bg-slate-50 border-slate-200 text-slate-700 placeholder-slate-400"
+    }
+  `}
+/>
 
                   {query && (
                     <button
@@ -1559,20 +1557,20 @@ export default function ReportCenter() {
                 Device
               </label>
 
-              <MultiSelectDropdown
-                values={device}
-                onChange={setDevice}
-                options={deviceOptions}
-                placeholder={
-                  branch
-                    ? fetchedDevices.length > 0
-                      ? "Select Device"
-                      : "No devices available"
-                    : "Select branch first"
-                }
-                disabled={!branch}
-              />
-
+<MultiSelectDropdown
+  values={device}                 // array now
+  onChange={setDevice}            // receives string[]/id[]
+  options={deviceOptions}         // [{ value, label }] or plain strings
+  multiple
+  placeholder={
+    branch
+      ? fetchedDevices.length > 0
+        ? "Select Device"
+        : "No devices available"
+      : "Select branch first"
+  }
+  disabled={!branch}
+/>
               {/* DEVICE COUNT */}
 
               {branch &&
