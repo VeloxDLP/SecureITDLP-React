@@ -438,25 +438,7 @@ function ApplyNetworkPolicy() {
     );
   }
 
-  function SectionHeader({ icon: Icon, iconColor, children }) {
-    return (
-      <div className="flex items-center gap-2 mb-3">
-        <Icon size={16} style={{ color: iconColor }} />
-        <h3
-          className={`text-sm font-medium whitespace-nowrap ${
-            isDark ? "text-white" : "text-slate-700"
-          }`}
-        >
-          {children}
-        </h3>
-        <div
-          className={`flex-1 h-px ml-2 ${
-            isDark ? "bg-[#2B3345]" : "bg-slate-200"
-          }`}
-        />
-      </div>
-    );
-  }
+  function SectionHeader({ icon: Icon, iconColor, children }) {}
 
   const currentPolicy = policies.find((p) => p.id === selectedPolicy);
 

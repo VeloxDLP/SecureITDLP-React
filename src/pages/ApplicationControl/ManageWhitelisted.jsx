@@ -296,20 +296,30 @@ function ManageWhitelisted() {
       )
     : applicationValues;
 
+  // Select All applies ONLY to the currently visible/search-filtered applications
   const allApplicationsSelected =
-    applicationValues.length > 0 &&
-    applicationValues.every((application) =>
+    filteredApplicationValues.length > 0 &&
+    filteredApplicationValues.every((application) =>
       selectedApplications.includes(application)
     );
 
   const handleSelectAllApplications = () => {
-    if (applicationValues.length === 0) return;
+    if (filteredApplicationValues.length === 0) return;
 
     if (allApplicationsSelected) {
-      setSelectedApplications([]);
+      // Deselect only the applications matching the current search
+      setSelectedApplications((prev) =>
+        prev.filter(
+          (application) => !filteredApplicationValues.includes(application)
+        )
+      );
     } else {
-      setSelectedApplications([...applicationValues]);
+      // Select only the applications matching the current search
+      setSelectedApplications((prev) => [
+        ...new Set([...prev, ...filteredApplicationValues]),
+      ]);
     }
+
     setIsSuccessfullySubmitted(false);
   };
 

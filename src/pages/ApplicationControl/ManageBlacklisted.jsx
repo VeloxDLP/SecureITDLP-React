@@ -227,7 +227,7 @@ function ManageBlacklisted() {
     if (deviceLoading) return "Loading devices...";
     if (device.length === 0) return "Select Device";
     if (device.length === 1) return device[0];
-    return `${device.length} devices selected`;
+    return `${device.length} Devices selected`;
   };
 
   // ============================================================
