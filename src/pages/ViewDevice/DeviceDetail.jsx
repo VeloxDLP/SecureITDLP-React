@@ -1,677 +1,665 @@
-import React, { useState } from "react";
-import { useLocation } from "react-router-dom"; // added for receiving device data
-import { Search, ArrowLeft } from "lucide-react";
+import React, { useEffect, useState } from "react";
+import { useLocation, useNavigate } from "react-router-dom";
+import {
+  Search,
+  Loader2,
+  AlertCircle,
+  ArrowLeft,
+} from "lucide-react";
+
+import CPUUtilization from "./CPUUtilization";
+import RAMUtilization from "./RAMUtilization";
+import useCpuRamLive from "./useCpuRamLive";
+import { dashboardService } from "../../services/dashboardService";
 import { useTheme } from "../../context/ThemeContext";
 
-/* =========================================================
-   HARDWARE ITEM
-========================================================= */
-const HardwareItem = ({ label, value = "Na", isDark }) => {
-  return (
-    <div
-      className={`
-        flex items-center justify-between
-        h-[26px]
-        px-2
-        rounded-[4px]
-        border
-        ${
-          isDark
-            ? "bg-white/[0.04] border-white/[0.06] hover:bg-white/[0.07]"
-            : "bg-[#f1f1f1] border-transparent hover:bg-[#e9e9e9]"
-        }
-      `}
-    >
-      <div className="flex items-center gap-1.5 min-w-0">
-        <span
-          className={`
-            w-[5px] h-[5px]
-            flex-shrink-0
-            rounded-full
-            ${isDark ? "bg-[#7094ff]" : "bg-[#6366c7]"}
-          `}
-        />
-        <span
-          className={`
-            text-[10px] truncate
-            ${isDark ? "text-white/60" : "text-[#666]"}
-          `}
-        >
-          {label}
-        </span>
-      </div>
-      <span
-        className={`
-          text-[10px]
-          ml-2
-          flex-shrink-0
-          ${isDark ? "text-white/50" : "text-[#666]"}
-        `}
-      >
-        {value}
-      </span>
-    </div>
-  );
+const formatRam = (mb) => {
+  const value = Number(mb ?? NaN);
+  return Number.isFinite(value) ? `${(value / 1024).toFixed(2)} GB` : "-";
 };
 
-/* =========================================================
-   PROTECTION CARD
-========================================================= */
-const ProtectionCard = ({
-  title,
-  allowed,
-  prevented,
-  color,
-  isDark,
-}) => {
-  return (
-    <div
-      className={`
-        h-[85px]
-        rounded-lg
-        border
-        px-2.5
-        py-1.5
-        flex items-center justify-between
-        shadow-[0_2px_8px_rgba(0,0,0,0.10)]
-        ${
-          isDark
-            ? "bg-[#020617] border-white/[0.08]"
-            : "bg-white border-slate-200"
-        }
-      `}
-    >
-      <div className="min-w-0">
-        <h3
-          className={`
-            text-[13px]
-            font-medium
-            mb-0.5
-            ${isDark ? "text-white/85" : "text-[#374151]"}
-          `}
-        >
-          {title}
-        </h3>
-        <div
-          className={`
-            text-[10px]
-            leading-[16px]
-            ${isDark ? "text-white/50" : "text-[#777]"}
-          `}
-        >
-          Allowed : {allowed}
-        </div>
-        <div
-          className={`
-            text-[10px]
-            leading-[16px]
-            ${isDark ? "text-white/50" : "text-[#777]"}
-          `}
-        >
-          Prevented : {prevented}
-        </div>
-      </div>
-      <div className="relative w-[46px] h-[46px] flex-shrink-0">
-        <div
-          className="absolute inset-0 rounded-full"
-          style={{
-            background: `
-              conic-gradient(
-                ${color} 0deg,
-                ${color} 115deg,
-                ${isDark ? "#292929" : "#e5e7eb"} 115deg,
-                ${isDark ? "#292929" : "#e5e7eb"} 360deg
-              )
-            `,
-          }}
-        />
-        <div
-          className={`
-            absolute
-            left-[4px]
-            top-[4px]
-            w-[38px]
-            h-[38px]
-            rounded-full
-            ${isDark ? "bg-[#020617]" : "bg-white"}
-          `}
-        />
-        <span
-          className={`
-            absolute
-            inset-0
-            flex items-center justify-center
-            z-10
-            text-[22px]
-            font-light
-            ${isDark ? "text-white/80" : "text-[#333]"}
-          `}
-        >
-          ↗
-        </span>
-      </div>
+// --- SUB-COMPONENT: Shared DataRow ---
+const DataRow = ({ label, value, isDark }) => (
+  <div className="hw-row" style={{ background: isDark ? "#0b1120" : "#f8fafc" }}>
+    <div className="hw-label" style={{ flexShrink: 0, color: isDark ? "#e8eef7" : "#334155" }}>
+      <span className="dot" style={{ background: "#10b981" }}></span>
+      {label}
     </div>
-  );
-};
+    <div
+      className="hw-value"
+      title={value || "-"}
+      style={{
+        maxWidth: "65%",
+        overflow: "hidden",
+        textOverflow: "ellipsis",
+        whiteSpace: "nowrap",
+        textAlign: "right",
+        fontWeight: 500,
+        color: isDark ? "#e8eef7" : "#0f172a"
+      }}
+    >
+      {value || "-"}
+    </div>
+  </div>
+);
 
-/* =========================================================
-   DRIVE DETAIL
-========================================================= */
-function DriveDetail() {
-  const { isDark } = useTheme();
-  const location = useLocation(); // get navigation state
-  const [search, setSearch] = useState("");
+// --- SUB-COMPONENT: Drive Details (LIVE) ---
+const DriveDetails = ({ isDark, hostName }) => {
+  const [drives, setDrives] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
 
-  // Extract device info passed from the dashboard
-  const device = location.state?.device || {};
-  const hostName = device.host || "N/A";
-
-  const driveData = [
-    {
-      driveName: "10.30.13.60",
-      totalSize: "SIANBY95",
-      path: "Control Panel\\Network and Internet\\",
-      date1: "21/02/2026",
-      date2: "21/02/2026",
-      usedSpace: "72 hrs",
-    },
-    {
-      driveName: "10.30.13.75",
-      totalSize: "SIANBY95",
-      path: "Control Panel\\Network and Internet\\",
-      date1: "21/02/2026",
-      date2: "21/02/2026",
-      usedSpace: "28 hrs",
-    },
-    {
-      driveName: "10.30.13.75",
-      totalSize: "SIANBY95",
-      path: "Control Panel\\Network and Internet\\",
-      date1: "21/02/2026",
-      date2: "21/02/2026",
-      usedSpace: "42 hrs",
-    },
-    {
-      driveName: "10.30.13.75",
-      totalSize: "SIANBY95",
-      path: "Control Panel\\Network and Internet\\",
-      date1: "21/02/2026",
-      date2: "21/02/2026",
-      usedSpace: "10 hrs",
-    },
-    {
-      driveName: "10.30.13.75",
-      totalSize: "SIANBY95",
-      path: "Control Panel\\Network and Internet\\",
-      date1: "21/02/2026",
-      date2: "21/02/2026",
-      usedSpace: "9 hrs",
-    },
-    {
-      driveName: "10.30.13.75",
-      totalSize: "SIANBY95",
-      path: "Control Panel\\Network and Internet\\",
-      date1: "21/02/2026",
-      date2: "21/02/2026",
-      usedSpace: "9 hrs",
-    },
-  ];
-
-  const filteredData = driveData.filter((item) =>
-    Object.values(item).some((value) =>
-      String(value).toLowerCase().includes(search.toLowerCase())
-    )
-  );
-
-  const cardClass = `
-    rounded-lg
-    border
-    shadow-[0_2px_8px_rgba(0,0,0,0.10)]
-    ${
-      isDark
-        ? "bg-[#020617] border-white/[0.08]"
-        : "bg-white border-slate-200"
-    }
-  `;
-
-  const tableCell = `
-    px-2
-    py-1
-    text-[10px]
-    whitespace-nowrap
-    ${
-      isDark
-        ? "bg-white/[0.045] text-white/55"
-        : "bg-[#f1f1f1] text-[#666]"
-    }
-  `;
-
-  const handleBack = () => window.history.back();
+  useEffect(() => {
+    if (!hostName) return;
+    let cancelled = false;
+    (async () => {
+      try {
+        const response = await dashboardService.getDriveDetailsByHost(hostName);
+        if (!cancelled) setDrives(Array.isArray(response?.data) ? response.data : []);
+      } catch (err) {
+        if (!cancelled) {
+          if (err?.response?.status !== 404) {
+            setError(err.message || "Failed to load drives");
+          } else {
+            setDrives([]);
+          }
+        }
+      } finally {
+        if (!cancelled) setLoading(false);
+      }
+    })();
+    return () => { cancelled = true; };
+  }, [hostName]);
 
   return (
-    <div
-      className={`
-        h-screen
-        overflow-hidden
-        w-full
-        px-1.5
-        pt-0
-        pb-1
-        ${isDark ? "bg-[#070614]" : "bg-[#eef3ff]"}
-      `}
-    >
-      {/* =====================================================
-          HEADER CARD with Back button and host name
-      ====================================================== */}
-      <div className={`${cardClass} p-3 mb-3 flex items-center justify-between`}>
-        <div>
-          <h2
-            className={`
-              text-[15px]
-              font-medium
-              ${isDark ? "text-white/85" : "text-[#374151]"}
-            `}
-          >
-            Endpoint Details
-          </h2>
-          <p
-            className={`
-              text-sm
-              ${isDark ? "text-white/50" : "text-[#666]"}
-            `}
-          >
-            System Configuration For{" "}
-            <span className="font-semibold text-indigo-500 dark:text-indigo-400">
-              {hostName}
-            </span>
-          </p>
+    <div className={`inner-card ${isDark ? 'dark' : 'light'}`} style={{ height: "100%" }}>
+      <div className="inner-card-header">
+        <h3>Drive Details</h3>
+        <div className="search-box">
+          <Search size={12} className="search-icon" />
+          <input type="text" placeholder="Search..." />
         </div>
-        <button
-          onClick={handleBack}
-          className={`
-            flex items-center gap-1
-            px-4 py-1
-            rounded-md
-            text-[11px]
-            font-medium
-            transition-colors
-            shadow-sm
-            ${
-              isDark
-                ? "bg-indigo-500 text-white hover:bg-indigo-600"
-                : "bg-indigo-600 text-white hover:bg-indigo-700"
-            }
-          `}
-        >
-          <ArrowLeft size={13} className="text-white" />
-          Back
-        </button>
       </div>
-
-      {/* =====================================================
-          TOP ROW (Drive Details + Hardware)
-      ====================================================== */}
-      <div
-        className="
-          grid
-          grid-cols-1
-          lg:grid-cols-[1.04fr_0.96fr]
-          gap-1.5
-        "
-      >
-        {/* Drive Details */}
-        <div className={`${cardClass} p-2`}>
-          <div className="flex items-center justify-between mb-1.5">
-            <h2
-              className={`
-                text-[15px]
-                font-medium
-                ${isDark ? "text-white/85" : "text-[#374151]"}
-              `}
-            >
-              Drive Details
-            </h2>
-
-            <div className="flex items-center gap-1">
-              {["Excel", "Copy", "CSV", "PDF"].map((item) => (
-                <button
-                  key={item}
-                  type="button"
-                  className={`
-                    h-[22px]
-                    px-2
-                    rounded-[3px]
-                    text-[9px]
-                    ${
-                      isDark
-                        ? "bg-white/[0.05] text-white/50 hover:bg-white/[0.09]"
-                        : "bg-[#f3f4f6] text-[#6b7280] hover:bg-[#e5e7eb]"
-                    }
-                  `}
-                >
-                  {item}
-                </button>
-              ))}
-
-              <div className="relative ml-0.5">
-                <Search
-                  size={11}
-                  className={`
-                    absolute
-                    left-1.5
-                    top-1/2
-                    -translate-y-1/2
-                    ${isDark ? "text-white/30" : "text-[#9ca3af]"}
-                  `}
-                />
-                <input
-                  type="text"
-                  value={search}
-                  onChange={(e) => setSearch(e.target.value)}
-                  placeholder="Search Identities"
-                  className={`
-                    w-[110px]
-                    h-[22px]
-                    pl-5
-                    pr-1.5
-                    rounded-[3px]
-                    border
-                    outline-none
-                    text-[9px]
-                    ${
-                      isDark
-                        ? `
-                          bg-white/[0.04]
-                          border-white/[0.07]
-                          text-white/70
-                          placeholder:text-white/25
-                        `
-                        : `
-                          bg-[#f3f4f6]
-                          border-transparent
-                          text-[#666]
-                          placeholder:text-[#9ca3af]
-                        `
-                    }
-                  `}
-                />
-              </div>
-            </div>
-          </div>
-
-          <table
-            className="
-              w-full
-              table-fixed
-              border-separate
-              border-spacing-y-[3px]
-            "
-          >
+      
+      {loading ? (
+        <div style={{ flex: 1, display: "flex", alignItems: "center", justifyContent: "center", padding: 24, color: "#94a3b8", fontSize: 11 }}>
+          <Loader2 size={16} className="animate-spin" style={{ marginRight: 8 }} /> Loading drives…
+        </div>
+      ) : error ? (
+        <div style={{ flex: 1, display: "flex", alignItems: "center", justifyContent: "center", color: "#ef4444", fontSize: 11 }}>
+          <AlertCircle size={16} style={{ marginRight: 8 }} /> {error}
+        </div>
+      ) : (
+        <div className="table-container">
+          <table>
             <thead>
               <tr>
-                <th className="w-[18%] px-2 text-left text-[9px] font-medium text-slate-500">
-                  Drive Name
-                </th>
-                <th className="w-[13%] px-2 text-left text-[9px] font-medium text-slate-500">
-                  Total Size
-                </th>
-                <th className="w-[30%] px-2 text-left text-[9px] font-medium text-slate-500">
-                  Free Space
-                </th>
-                <th className="w-[13%] px-2 text-left text-[9px] font-medium text-slate-500">
-                  Free Space
-                </th>
-                <th className="w-[13%] px-2 text-left text-[9px] font-medium text-slate-500">
-                  Free Space
-                </th>
-                <th className="w-[13%] px-2 text-left text-[9px] font-medium text-slate-500">
-                  Used Space
-                </th>
+                <th>Drive</th>
+                <th>Total</th>
+                <th>Free</th>
+                <th>File System</th>
               </tr>
             </thead>
             <tbody>
-              {filteredData.map((item, index) => (
-                <tr key={index}>
-                  <td className={`${tableCell} rounded-l-[4px]`}>
-                    {item.driveName}
-                  </td>
-                  <td className={tableCell}>{item.totalSize}</td>
-                  <td className={`${tableCell} overflow-hidden text-ellipsis`}>
-                    {item.path}
-                  </td>
-                  <td className={tableCell}>{item.date1}</td>
-                  <td className={tableCell}>{item.date2}</td>
-                  <td className={`${tableCell} rounded-r-[4px]`}>
-                    {item.usedSpace}
-                  </td>
+              {drives.length > 0 ? drives.map((d, idx) => (
+                <tr key={idx}>
+                  <td>{d.drive || "-"}</td>
+                  <td>{d.totalGb ? `${d.totalGb} GB` : "-"}</td>
+                  <td>{d.freeGb ? `${d.freeGb} GB` : "-"}</td>
+                  <td>{d.fileSystem || "-"}</td>
                 </tr>
-              ))}
-              {filteredData.length === 0 && (
-                <tr>
-                  <td colSpan="6" className="py-3 text-center text-[9px] text-slate-400">
-                    No records
-                  </td>
-                </tr>
+              )) : (
+                <tr><td colSpan={4} style={{ textAlign: "center", padding: "24px" }}>No drives found</td></tr>
               )}
             </tbody>
           </table>
         </div>
+      )}
+    </div>
+  );
+};
 
-        {/* Hardware Details */}
-        <div className={`${cardClass} p-2`}>
-          <h2
-            className={`
-              text-[15px]
-              font-medium
-              mb-1.5
-              ${isDark ? "text-white/85" : "text-[#374151]"}
-            `}
-          >
-            Hardware Details
-          </h2>
+// --- SUB-COMPONENT: OS Details (LIVE) ---
+const OSDetails = ({ isDark, hostName, onLoad }) => {
+  const [data, setData] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
 
-          <div className="h-[2px] px-2 rounded mb-1.5 bg-[#f3f4f6] dark:bg-white/[0.04]" />
+  useEffect(() => {
+    if (!hostName) return;
+    let cancelled = false;
+    (async () => {
+      try {
+        const response = await dashboardService.getOperatingSystemByHost(hostName);
+        if (!cancelled) {
+          const first = response?.data?.[0] || null;
+          setData(first);
+          onLoad?.(first);
+        }
+      } catch (err) {
+        if (!cancelled) {
+          if (err?.response?.status !== 404) {
+            setError(err.message || "Failed to load OS details");
+          } else {
+            setData(null);
+          }
+        }
+      } finally {
+        if (!cancelled) setLoading(false);
+      }
+    })();
+    return () => { cancelled = true; };
+  }, [hostName, onLoad]);
 
-          <div className="text-[9px] mb-0.5 text-[#666] dark:text-white/40">Identity</div>
-          <div className="grid grid-cols-2 gap-1.5 mb-1.5">
-            <HardwareItem label="Serial No." isDark={isDark} />
-            <HardwareItem label="Mac Address" isDark={isDark} />
-          </div>
-
-          <div className="text-[9px] mb-0.5 text-[#666] dark:text-white/40">Processor</div>
-          <div className="grid grid-cols-2 gap-1.5 mb-1.5">
-            <HardwareItem label="Processor" isDark={isDark} />
-            <HardwareItem label="BIOS Info" isDark={isDark} />
-            <HardwareItem label="Motherboard" isDark={isDark} />
-          </div>
-
-          <div className="text-[9px] mb-0.5 text-[#666] dark:text-white/40">Storage &amp; Memory</div>
-          <div className="grid grid-cols-2 gap-1.5">
-            <HardwareItem label="All Drives" isDark={isDark} />
-            <HardwareItem label="Ram Size" isDark={isDark} />
-            <HardwareItem label="Hard Disk Model" isDark={isDark} />
-            <HardwareItem label="Graphic Card" isDark={isDark} />
-          </div>
-        </div>
+  return (
+    <div className={`inner-card ${isDark ? 'dark' : 'light'}`} style={{ height: "100%" }}>
+      <div className="inner-card-header">
+        <h3>OS Details</h3>
       </div>
 
-      {/* =====================================================
-          BOTTOM ROW (OS, Monitoring, Protection)
-      ====================================================== */}
+      {loading ? (
+        <div style={{ flex: 1, display: "flex", alignItems: "center", justifyContent: "center", padding: 24, color: "#94a3b8", fontSize: 11 }}>
+          <Loader2 size={16} className="animate-spin" style={{ marginRight: 8 }} /> Loading OS…
+        </div>
+      ) : error ? (
+        <div style={{ flex: 1, display: "flex", alignItems: "center", justifyContent: "center", color: "#ef4444", fontSize: 11 }}>
+          <AlertCircle size={16} style={{ marginRight: 8 }} /> {error}
+        </div>
+      ) : !data ? (
+        <div style={{ flex: 1, display: "flex", alignItems: "center", justifyContent: "center", padding: 24, color: "#94a3b8", fontSize: 11 }}>No OS data available</div>
+      ) : (
+        <>
+          <div className="hw-section">
+            <p className="hw-section-title">System</p>
+            <div className="hw-grid" style={{ marginBottom: 6 }}>
+              <DataRow isDark={isDark} label="OS" value={data.os} />
+              <DataRow isDark={isDark} label="Version" value={data.version} />
+            </div>
+            <div className="hw-grid">
+              <DataRow isDark={isDark} label="Architecture" value={data.architecture} />
+              <DataRow isDark={isDark} label="Installed" value={data.installDate} />
+            </div>
+          </div>
+
+          <div className="hw-section">
+            <p className="hw-section-title">Memory</p>
+            <div className="hw-grid">
+              <DataRow isDark={isDark} label="Total RAM" value={data.totalRamMb ? `${data.totalRamMb} MB` : "-"} />
+              <DataRow isDark={isDark} label="Last Check-in" value={data.updatedAt ? new Date(data.updatedAt).toLocaleDateString() : "-"} />
+            </div>
+          </div>
+        </>
+      )}
+    </div>
+  );
+};
+
+// --- SUB-COMPONENT: Hardware Details (LIVE) ---
+const HardwareDetails = ({ isDark, hostName, onLoad }) => {
+  const [data, setData] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
+
+  useEffect(() => {
+    if (!hostName) {
+      setError("Host name is required");
+      setLoading(false);
+      return;
+    }
+    let cancelled = false;
+    setLoading(true);
+    setError(null);
+
+    (async () => {
+      try {
+        const response = await dashboardService.getHardwareDetailsByHost(hostName);
+        const first = Array.isArray(response?.data) ? response.data[0] : null;
+        if (!first) throw new Error("No hardware details available");
+        if (!cancelled) {
+          setData(first);
+          onLoad?.(first);
+        }
+      } catch (err) {
+        if (!cancelled) {
+          if (err?.response?.status !== 404) {
+            setError(err?.response?.data?.message || err?.message || "Failed to load hardware details");
+          } else {
+            setData(null);
+          }
+        }
+      } finally {
+        if (!cancelled) setLoading(false);
+      }
+    })();
+    return () => { cancelled = true; };
+  }, [hostName, onLoad]);
+
+  return (
+    <div className={`inner-card ${isDark ? "dark" : "light"}`}>
+      <div className="inner-card-header">
+        <h3>Hardware Details</h3>
+      </div>
+
+      {loading ? (
+        <div style={{ flex: 1, display: "flex", alignItems: "center", justifyContent: "center", gap: 8, color: "#94a3b8", fontSize: 11, padding: 24 }}>
+          <Loader2 size={16} className="animate-spin" /> Loading hardware…
+        </div>
+      ) : error ? (
+        <div style={{ flex: 1, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 6, color: "#ef4444", fontSize: 11, textAlign: "center", padding: 24 }}>
+          <AlertCircle size={20} />
+          <span>{error}</span>
+        </div>
+      ) : !data ? (
+        <div style={{ flex: 1, display: "flex", alignItems: "center", justifyContent: "center", color: "#94a3b8", fontSize: 11, padding: 24 }}>
+          No hardware data available
+        </div>
+      ) : (
+        <>
+          <div className="hw-section">
+            <p className="hw-section-title">Processor</p>
+            <div className="hw-grid" style={{ marginBottom: 4 }}>
+              <DataRow isDark={isDark} label="Processor" value={data.processor} />
+              <DataRow isDark={isDark} label="BIOS" value={data.bios} />
+            </div>
+            <div className="hw-grid">
+              <DataRow isDark={isDark} label="CPU Cores" value={data.cpuCores} />
+              <DataRow isDark={isDark} label="Base Speed" value={data.cpuBaseSpeed} />
+            </div>
+          </div>
+
+          <div className="hw-section">
+            <p className="hw-section-title">Memory & Graphics</p>
+            <div className="hw-grid">
+              <DataRow isDark={isDark} label="RAM Size" value={data.ramSize ? `${data.ramSize}` : "-"} />
+              <DataRow isDark={isDark} label="Graphic Card" value={data.graphicCard} />
+            </div>
+          </div>
+
+          <div className="hw-section">
+            <p className="hw-section-title">Storage & Motherboard</p>
+            <div className="hw-grid">
+              <DataRow isDark={isDark} label="Drives" value={data.drives} />
+              <DataRow isDark={isDark} label="Motherboard" value={data.motherboard} />
+            </div>
+          </div>
+
+          <div className="hw-section">
+            <p className="hw-section-title">Identity</p>
+            <div className="hw-grid">
+              <DataRow isDark={isDark} label="MAC Address" value={data.macAddress} />
+              <DataRow isDark={isDark} label="Updated" value={formatDate(data.updatedAt)} />
+            </div>
+          </div>
+        </>
+      )}
+    </div>
+  );
+};
+
+// Helper
+function formatDate(iso) {
+  if (!iso) return "-";
+  try {
+    return new Date(iso).toLocaleString("en-IN", {
+      year: "numeric",
+      month: "short",
+      day: "2-digit",
+      hour: "2-digit",
+      minute: "2-digit",
+    });
+  } catch {
+    return iso;
+  }
+}
+
+// --- MAIN PAGE COMPONENT ---
+function DeviceDetail() {
+  const location = useLocation();
+  const navigate = useNavigate();
+  
+  const { isDark } = useTheme(); 
+
+  const hostName = location.state?.hostName || location.state?.device?.host || "PRATHAMESH-B";
+
+  const [hardware, setHardware] = useState(null);
+  const [osInfo, setOsInfo] = useState(null);
+
+  const { samples, status } = useCpuRamLive(hostName);
+  const latestSample = samples[samples.length - 1];
+
+  return (
+    <div className={`device-detail-container ${isDark ? 'dark' : 'light'}`}>
+      
+      {/* HEADER - MATCHING REPORT CENTER EXACTLY */}
       <div
-        className="
-          grid
-          grid-cols-1
-          xl:grid-cols-[1.45fr_0.75fr_0.85fr]
-          gap-1.5
-          mt-1.5
-        "
+        className={`
+          w-full rounded-lg p-3.5 flex justify-between items-center gap-3 border mb-2
+          ${
+            isDark
+              ? "bg-[#020617] border-[#1e293b]"
+              : "bg-white border-slate-200"
+          }
+        `}
       >
-        {/* Operating System Details */}
-        <div className={`${cardClass} p-2`}>
-          <h2
+        <div className="flex flex-col gap-1">
+          <h1
             className={`
-              text-[15px]
-              font-medium
-              mb-1.5
-              ${isDark ? "text-white/85" : "text-[#374151]"}
+              text-[14px] font-semibold m-0 tracking-wide
+              ${
+                isDark
+                  ? "text-[#f8fafc]"
+                  : "text-gray-900"
+              }
             `}
           >
-            Operating System Details
-          </h2>
+            Endpoint Details
+          </h1>
 
-          <div className="text-[9px] mb-0.5 text-[#666] dark:text-white/40">Identity</div>
-          <div className="grid grid-cols-2 gap-1.5 mb-1.5">
-            <HardwareItem label="Computer Name" isDark={isDark} />
-            <HardwareItem label="Name Of Os" isDark={isDark} />
-          </div>
-
-          <div className="text-[9px] mb-0.5 text-[#666] dark:text-white/40">Processor</div>
-          <div className="grid grid-cols-2 gap-1.5 mb-1.5">
-            <HardwareItem label="Version" isDark={isDark} />
-            <HardwareItem label="Architecture" isDark={isDark} />
-          </div>
-
-          <div className="text-[9px] mb-0.5 text-[#666] dark:text-white/40">Storage &amp; Memory</div>
-          <div className="grid grid-cols-2 gap-1.5">
-            <HardwareItem label="Total Ram (MB)" isDark={isDark} />
-            <HardwareItem label="Available Ram (MB)" isDark={isDark} />
-            <HardwareItem label="CPU Utilization (%)" isDark={isDark} />
-          </div>
-        </div>
-
-        {/* Drive Monitoring */}
-        <div className={`${cardClass} p-2`}>
-          <h2
+          <p
             className={`
-              text-[15px]
-              font-semibold
-              ${isDark ? "text-white/90" : "text-[#1f2937]"}
+              text-[10px] m-0
+              ${
+                isDark
+                  ? "text-[#94a3b8]"
+                  : "text-gray-500"
+              }
             `}
           >
-            Drive Monitoring
-          </h2>
-
-          <div className="flex items-end gap-2 mt-1">
-            <span
-              className={`
-                text-[22px]
-                font-semibold
-                ${isDark ? "text-white" : "text-[#111827]"}
-              `}
-            >
-              4.38K
-            </span>
-            <span className="text-[8px] text-[#4ade80] mb-0.5">↗ 22.41%</span>
-          </div>
-
-          <div className="relative mt-2 h-[110px]">
-            <div
-              className={`
-                absolute
-                right-0
-                top-0
-                px-2
-                py-1
-                rounded-[4px]
-                text-[7px]
-                shadow-md
-                z-10
-                ${
-                  isDark
-                    ? "bg-[#111827] border border-white/[0.08] text-white/50"
-                    : "bg-white border border-slate-200 text-[#9ca3af]"
-                }
-              `}
-            >
-              <div>May 6, 2026</div>
-              <div>Prevented Apps 1</div>
-            </div>
-
-            <div
-              className={`
-                absolute
-                left-0
-                right-0
-                top-[35px]
-                border-t
-                ${isDark ? "border-white/[0.08]" : "border-[#e5e7eb]"}
-              `}
-            />
-
-            <div
-              className="
-                absolute
-                bottom-0
-                left-0
-                right-0
-                flex
-                items-end
-                justify-around
-                h-[60px]
-              "
-            >
-              {[58, 88, 58, 70, 80, 25].map((h, i) => (
-                <div
-                  key={i}
-                  className={`
-                    w-[10px] rounded-t-[2px]
-                    ${i === 4 ? "bg-[#6256f5]" : isDark ? "bg-white/[0.12]" : "bg-[#e5e7eb]"}
-                  `}
-                  style={{ height: `${h}%` }}
-                />
-              ))}
-            </div>
-
-            <div
-              className={`
-                absolute
-                bottom-[-14px]
-                left-0
-                right-0
-                flex
-                justify-around
-                text-[7px]
-                ${isDark ? "text-white/40" : "text-[#555]"}
-              `}
-            >
-              <span>0</span>
-              <span>10K</span>
-              <span>20K</span>
-              <span>30K</span>
-              <span>0</span>
-              <span>10K</span>
-            </div>
-          </div>
+            System Configuration For <span style={{ color: isDark ? "#818cf8" : "#4f46e5", fontWeight: 600 }}>{hostName}</span>
+          </p>
         </div>
 
-        {/* Protection Cards */}
-        <div className="flex flex-col gap-1.5">
-          <ProtectionCard
-            title="Printer Protection"
-            allowed="20"
-            prevented="32"
-            color="#402080"
+        <button 
+          onClick={() => navigate(-1)} 
+          style={{ 
+            background: "transparent",
+            border: "none", 
+            color: "inherit",
+            cursor: "pointer",
+            padding: "6px 8px",
+            borderRadius: 6,
+            fontSize: 13,
+            fontWeight: 500,
+            display: "flex",
+            alignItems: "center",
+            gap: 6,
+            transition: "background 0.2s"
+          }}
+          className="text-gray-500 dark:text-[#94a3b8] hover:bg-gray-100 dark:hover:bg-[#0b1120] hover:text-gray-900 dark:hover:text-[#f8fafc]"
+        >
+          <ArrowLeft size={16} /> Back
+        </button>
+      </div>
+
+      {/* Top Row: CPU & RAM */}
+      <div className="device-utilization-grid">
+        <div className="device-utilization-card">
+          <CPUUtilization
             isDark={isDark}
+            cores={hardware?.cpuCores}
+            baseSpeed={hardware?.cpuBaseSpeed}
+            samples={samples}
+            status={status}
           />
-          <ProtectionCard
-            title="USB Protection"
-            allowed="20"
-            prevented="32"
-            color="#00a95c"
+        </div>
+        <div className="device-utilization-card">
+          <RAMUtilization
             isDark={isDark}
-          />
-          <ProtectionCard
-            title="USB Connection"
-            allowed="20"
-            prevented="32"
-            color="#f5c400"
-            isDark={isDark}
+            totalMemory={formatRam(latestSample?.ramTotalMb ?? osInfo?.totalRamMb)}
+            samples={samples}
+            status={status}
           />
         </div>
       </div>
+
+      {/* Bottom Row 1: Drive & OS Details */}
+      <div className="device-info-grid-2">
+        <DriveDetails isDark={isDark} hostName={hostName} />
+        <OSDetails isDark={isDark} hostName={hostName} onLoad={setOsInfo} />
+      </div>
+
+      {/* Bottom Row 2: Hardware Details */}
+      <div style={{ marginTop: 8 }}>
+        <HardwareDetails isDark={isDark} hostName={hostName} onLoad={setHardware} />
+      </div>
+
+      <style>{`
+        * {
+          box-sizing: border-box;
+        }
+
+        .device-detail-container {
+          width: 100%;
+          min-height: 100vh;
+          padding: 8px;
+          font-family: "Inter", system-ui, sans-serif;
+        }
+
+        /* CPU & RAM */
+        .device-utilization-grid {
+          display: grid;
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+          gap: 8px;
+          margin-bottom: 8px;
+          align-items: stretch;
+        }
+
+        .device-utilization-card {
+          min-width: 0;
+          width: 100%;
+          display: flex;
+        }
+
+        /* Drive & OS */
+        .device-info-grid-2 {
+          display: grid;
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+          gap: 8px;
+          margin-bottom: 8px;
+          align-items: stretch;
+        }
+
+        /* All cards */
+        .inner-card {
+          width: 100%;
+          min-width: 0;
+          height: 100%;
+          border-radius: 8px;
+          padding: 12px 16px;
+          display: flex;
+          flex-direction: column;
+          transition: background-color 0.3s, border-color 0.3s;
+        }
+
+        .dark .inner-card {
+          background: #020617;
+          border: 1px solid #1e293b;
+        }
+
+        .light .inner-card {
+          background: #ffffff;
+          border: 1px solid #e2e8f0;
+        }
+
+        /* Card headers */
+        .inner-card-header {
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+          margin-bottom: 12px;
+        }
+
+        .inner-card-header h3 {
+          margin: 0;
+          font-size: 14px;
+          font-weight: 600;
+        }
+
+        .dark .inner-card-header h3 {
+          color: #f1f5f9;
+        }
+
+        .light .inner-card-header h3 {
+          color: #0f172a;
+        }
+
+        /* Search */
+        .search-box {
+          display: flex;
+          align-items: center;
+          border-radius: 6px;
+          padding: 4px 8px;
+          gap: 4px;
+        }
+
+        .dark .search-box {
+          background: #0b1120;
+          border: 1px solid #1e293b;
+        }
+
+        .light .search-box {
+          background: #f8fafc;
+          border: 1px solid #e2e8f0;
+        }
+
+        .search-box input {
+          background: transparent;
+          border: none;
+          font-size: 10px;
+          outline: none;
+          width: 100px;
+        }
+
+        .dark .search-box input {
+          color: #94a3b8;
+        }
+
+        .light .search-box input {
+          color: #64748b;
+        }
+
+        /* Tables */
+        .table-container {
+          width: 100%;
+          overflow-x: auto;
+        }
+
+        .inner-card table {
+          width: 100%;
+          border-collapse: collapse;
+          font-size: 11px;
+        }
+
+        .inner-card th {
+          text-align: left;
+          padding: 8px 10px;
+          font-weight: 500;
+        }
+
+        .dark .inner-card th {
+          background: #0b1120;
+          color: #94a3b8;
+        }
+
+        .light .inner-card th {
+          background: #f1f5f9;
+          color: #64748b;
+        }
+
+        .inner-card td {
+          padding: 8px 10px;
+          border-bottom: 1px solid;
+          white-space: nowrap;
+        }
+
+        .dark .inner-card td {
+          border-color: #1e293b;
+          color: #cbd5e1;
+        }
+
+        .light .inner-card td {
+          border-color: #e2e8f0;
+          color: #334155;
+        }
+
+        /* Hardware details */
+        .hw-section {
+          margin-bottom: 6px;
+        }
+
+        .hw-section:last-child {
+          margin-bottom: 0;
+        }
+
+        .hw-section-title {
+          margin: 0 0 4px;
+          font-size: 10px;
+          font-weight: 500;
+        }
+
+        .dark .hw-section-title {
+          color: #94a3b8;
+        }
+
+        .light .hw-section-title {
+          color: #64748b;
+        }
+
+        .hw-grid {
+          display: grid;
+          grid-template-columns: 1fr 1fr;
+          gap: 6px;
+        }
+
+        .hw-row {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          padding: 6px 8px;
+          border-radius: 4px;
+          font-size: 10px;
+          min-width: 0;
+        }
+
+        .hw-label {
+          display: flex;
+          align-items: center;
+          gap: 6px;
+          white-space: nowrap;
+        }
+
+        .dot {
+          width: 6px;
+          height: 6px;
+          flex-shrink: 0;
+          border-radius: 50%;
+        }
+
+        /* Responsive */
+        @media (max-width: 1200px) {
+          .device-info-grid-2 {
+            grid-template-columns: 1fr;
+          }
+        }
+
+        @media (max-width: 900px) {
+          .device-utilization-grid {
+            grid-template-columns: 1fr;
+          }
+        }
+
+        @media (max-width: 600px) {
+          .device-detail-container {
+            padding: 12px;
+          }
+
+          .hw-grid {
+            grid-template-columns: 1fr;
+          }
+        }
+      `}</style>
     </div>
   );
 }
 
-export default DriveDetail;
+export default DeviceDetail;

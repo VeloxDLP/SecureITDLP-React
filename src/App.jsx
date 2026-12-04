@@ -27,7 +27,13 @@ import ManageBlacklisted from './pages/ApplicationControl/ManageBlacklisted.jsx'
 import ManageWhitelisted from './pages/ApplicationControl/ManageWhitelisted.jsx'
 import SecurityRing from './pages/SecurityRing.jsx'
 import OSDashboard from './pages/OSDashboard/OSDashboard.jsx'
+<<<<<<< HEAD
 import Devicepolicy from './pages/Device/Devicepolicy.jsx'
+=======
+import SelfProtection from './pages/SelfProtection/SelfProtection.jsx'
+import UsbEncryption from './pages/USBEncryption/UsbEncryption.jsx'
+import EndpointPolicyDashboard from './pages/DeviceActivePolicy/DeviceActivePolicy.jsx'
+>>>>>>> 1903d2d42114ae12b43ed7652c63e7245560b5eb
 
 // import ViewApplication from "./pages/ViewApplication/ViewApplication.jsx";
 // import DriveControl from './pages/DriveControl.jsx'
@@ -76,7 +82,6 @@ function AppRoutes() {
         <Route path="blacklisting" element={<PlaceholderPage title="App Blacklisting" />} />
         <Route path="web" element={<WebsiteProtection />} />
         <Route path="DriveControl" element={<DriveControl></DriveControl>} />
-        <Route path="self-protection" element={<PlaceholderPage title="Self Protection" />} />
         <Route path="PrinterControl" element={<PrinterControl />} />
         <Route path="ActivePolicy" element={<ActivePolicy />} />
         <Route path="NetworkPolicy" element={<NetworkPolicy />} />
@@ -84,9 +89,13 @@ function AppRoutes() {
         <Route path="DataClassification" element={<DataClassification></DataClassification>} />
         <Route path="ApplicationControl" element={<ApplicationControl></ApplicationControl>} />
         <Route path="ManageBlacklisted" element={<ManageBlacklisted></ManageBlacklisted>} />
-{/* <Route path="OSDashboard" element={<OSDA} */}
-         <Route path="ManageWhitelisted" element={<ManageWhitelisted></ManageWhitelisted>}/>
+        <Route path="OSDashboard" element={<OSDashboard></OSDashboard>} />
+        <Route path="DeviceActivePolicy" element={<EndpointPolicyDashboard></EndpointPolicyDashboard>} />
+        <Route path="UsbEncryption" element={<UsbEncryption></UsbEncryption>} />
+        <Route path="SelfProtection" element={<SelfProtection></SelfProtection>} />
+        <Route path="ManageWhitelisted" element={<ManageWhitelisted></ManageWhitelisted>} />
         <Route path="ViewApplication" element={<ViewApplication></ViewApplication>} />
+<<<<<<< HEAD
        <Route path="DeviceDetails" element={<DriveDetail></DriveDetail>}/>
          <Route path="Reports"         element={<Reports></Reports>}/>
             <Route path="Setting" element={<Setting></Setting>} />
@@ -95,6 +104,13 @@ function AppRoutes() {
 
         <Route path="remediation" element={<PlaceholderPage title="File Remediation" />} />
          <Route path="Devicepolicy" element={<Devicepolicy></Devicepolicy>}/>
+=======
+        <Route path="DeviceDetails" element={<DriveDetail></DriveDetail>} />
+        <Route path="Reports" element={<Reports></Reports>} />
+        <Route path="Setting" element={<Setting></Setting>} />
+        <Route path="SecurityRing" element={<SecurityRing></SecurityRing>} />
+        <Route path="remediation" element={<PlaceholderPage title="File Remediation" />} />
+>>>>>>> 1903d2d42114ae12b43ed7652c63e7245560b5eb
         <Route path="rollback" element={<PlaceholderPage title="Policy Roll Back" />} />
         <Route path="*" element={<Navigate to="/dashboard" replace />} />
       </Route>

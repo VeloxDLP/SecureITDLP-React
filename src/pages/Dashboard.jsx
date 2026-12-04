@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo, useRef } from 'react'
+import React, { useState, useEffect, useMemo } from 'react'
 import {
   AreaChart,
   Area,
@@ -18,7 +18,6 @@ import {
   X,
   ChevronLeft,
   ChevronRight,
-  ChevronDown,
 } from 'lucide-react'
 import { useTheme } from '../context/ThemeContext'
 
@@ -32,7 +31,6 @@ import PrinterIncidentChart from '../components/charts/PrinterIncidentChart'
 import LatestIncidents from '../components/charts/LatestIncidents'
 import PreventedApplicationChart from '../components/charts/PreventedApplicationChart'
 import { dashboardService } from '../services/dashboardService'
-
 
 /* ─────────────────────────────────────────────────────────────
    Shared Tooltip
@@ -76,7 +74,6 @@ function ChartTip({ active, payload, label, isDark }) {
   )
 }
 
-
 /* ─────────────────────────────────────────────────────────────
    Dashboard Card
 ───────────────────────────────────────────────────────────── */
@@ -105,7 +102,6 @@ function DCard({
   )
 }
 
-
 /* ─────────────────────────────────────────────────────────────
    Section Divider
 ───────────────────────────────────────────────────────────── */
@@ -126,7 +122,6 @@ function SectionLabel({ children }) {
     </div>
   )
 }
-
 
 /* ─────────────────────────────────────────────────────────────
    Circular Progress
@@ -192,7 +187,6 @@ function CircleProgress({
   )
 }
 
-
 /* ─────────────────────────────────────────────────────────────
    Section Title
 ───────────────────────────────────────────────────────────── */
@@ -204,81 +198,6 @@ function STitle({ children }) {
     </p>
   )
 }
-
-/* ─────────────────────────────────────────────────────────────
-   Custom Page Size Select
-───────────────────────────────────────────────────────────── */
-function PageSizeSelect({ value, onChange, options = [5, 10, 20, 50] }) {
-  const [open, setOpen] = useState(false)
-  const ref = useRef(null)
-
-  useEffect(() => {
-    const handleClickOutside = (e) => {
-      if (ref.current && !ref.current.contains(e.target)) {
-        setOpen(false)
-      }
-    }
-    document.addEventListener('mousedown', handleClickOutside)
-    return () => document.removeEventListener('mousedown', handleClickOutside)
-  }, [])
-
-  return (
-    <div ref={ref} className="relative">
-      <button
-        type="button"
-        onClick={() => setOpen((p) => !p)}
-        className="
-          inline-flex h-8 items-center gap-1.5
-          rounded-lg border border-slate-200 bg-white px-2.5
-          text-[12px] font-medium text-slate-700
-          transition hover:bg-slate-100
-          dark:border-white/10 dark:bg-white/[0.04]
-          dark:text-white/70 dark:hover:bg-white/[0.08]
-        "
-      >
-        {value} / page
-        <ChevronDown
-          size={12}
-          className={`transition-transform ${open ? 'rotate-180' : ''}`}
-        />
-      </button>
-
-      {open && (
-        <div
-          className="
-            absolute bottom-full right-0 z-50 mb-1
-            min-w-[110px] overflow-hidden rounded-lg border
-            border-slate-200 bg-white shadow-lg
-            dark:border-white/10 dark:bg-[#0b1120]
-          "
-        >
-          {options.map((size) => (
-            <button
-              key={size}
-              type="button"
-              onClick={() => {
-                onChange(size)
-                setOpen(false)
-              }}
-              className={`
-                block w-full px-3 py-1.5 text-left text-[12px]
-                transition
-                ${
-                  size === value
-                    ? 'bg-[#7094ff]/10 text-[#7094ff] dark:bg-[#7094ff]/20 dark:text-[#a5b8ff]'
-                    : 'text-slate-700 hover:bg-slate-100 dark:text-white/70 dark:hover:bg-white/[0.06]'
-                }
-              `}
-            >
-              {size} / page
-            </button>
-          ))}
-        </div>
-      )}
-    </div>
-  )
-}
-
 
 /* ─────────────────────────────────────────────────────────────
    Generic Incident Modal
@@ -296,10 +215,12 @@ function IncidentModal({
   error = '',
 }) {
   const [search, setSearch] = useState('')
-  const [pageSize, setPageSize] = useState(10)
   const [currentPage, setCurrentPage] = useState(1)
   const [isMounted, setIsMounted] = useState(false)
   const [isOpen, setIsOpen] = useState(false)
+
+  // Replaced hardcoded pageSize with a constant since the selector is removed
+  const pageSize = 10
 
   useEffect(() => {
     if (show) {
@@ -336,11 +257,11 @@ function IncidentModal({
   const safeData = Array.isArray(data) ? data : []
 
   const incidentColumns = [
-    { accessor: 'hostname',  header: 'HOSTNAME' },
+    { accessor: 'hostname', header: 'HOSTNAME' },
     { accessor: 'ipAddress', header: 'IP ADDRESS' },
     { accessor: 'eventType', header: 'EVENTS' },
-    { accessor: 'fileName',  header: 'FILE DETAILS' },
-    { accessor: 'action',    header: 'ACTIONS' },
+    { accessor: 'fileName', header: 'FILE DETAILS' },
+    { accessor: 'action', header: 'ACTIONS' },
     { accessor: 'timestamp', header: 'TIMESTAMP' },
   ]
 
@@ -362,7 +283,7 @@ function IncidentModal({
 
   useEffect(() => {
     setCurrentPage(1)
-  }, [search, pageSize])
+  }, [search])
 
   const totalPages = Math.max(
     1,
@@ -396,14 +317,12 @@ function IncidentModal({
   return (
     <div
       onTransitionEnd={handleModalTransitionEnd}
-      className={`fixed inset-0 z-[9999] flex items-center justify-center bg-slate-950/55 p-4 backdrop-blur-sm transition-opacity duration-300 ease-in-out ${
-        isOpen ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'
-      }`}
+      className={`fixed inset-0 z-[9999] flex items-center justify-center bg-slate-950/55 p-4 backdrop-blur-sm transition-opacity duration-300 ease-in-out ${isOpen ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'
+        }`}
     >
       <div
         className={`
-          flex h-[80vh] w-full max-w-6xl flex-col transition-all duration-300 ease-in-out ${
-            isOpen ? 'scale-100 opacity-100' : 'scale-95 opacity-0'
+          flex h-[80vh] w-full max-w-6xl flex-col transition-all duration-300 ease-in-out ${isOpen ? 'scale-100 opacity-100' : 'scale-95 opacity-0'
           }
 
           overflow-hidden rounded-xl border border-slate-200
@@ -487,13 +406,13 @@ function IncidentModal({
             "
           >
             <div className="min-h-0 flex-1 overflow-auto">
-              <table className="w-full text-[13px]">
-                <thead className="sticky top-0 z-10 bg-slate-100 dark:bg-white/[0.06]">
+              <table className="w-full min-w-[1000px] table-fixed border-separate border-spacing-0 text-[13px]">
+                <thead className="bg-slate-100 dark:bg-[#111827]">
                   <tr className="text-left text-slate-500 dark:text-white/50">
                     {incidentColumns.map((col) => (
                       <th
                         key={col.accessor}
-                        className="
+                        className="sticky top-0 z-20 bg-slate-100 dark:bg-[#111827]
                           border-b border-slate-200
                           px-4 py-3 text-[11px]
                           font-semibold uppercase
@@ -572,8 +491,8 @@ function IncidentModal({
             </div>
 
             {!loading && !error && (
-            <div
-              className="
+              <div
+                className="
                 flex shrink-0 flex-col gap-3
                 border-t border-slate-200
                 bg-slate-50 px-4 py-3
@@ -582,31 +501,25 @@ function IncidentModal({
                 sm:flex-row sm:items-center
                 sm:justify-between
               "
-            >
-              <span className="text-[12px] text-slate-500 dark:text-white/40">
-                Showing {startRecord}-{endRecord} of{' '}
-                {filteredRows.length}
-              </span>
+              >
+                <span className="text-[12px] text-slate-500 dark:text-white/40">
+                  Showing {startRecord}-{endRecord} of{' '}
+                  {filteredRows.length}
+                </span>
 
-              <div className="flex items-center gap-2">
-                
-                <PageSizeSelect
-                  value={pageSize}
-                  onChange={(size) => {
-                    setPageSize(size)
-                    setCurrentPage(1)
-                  }}
-                />
+                <div className="flex items-center gap-2">
 
-                <button
-                  type="button"
-                  disabled={safePage === 1}
-                  onClick={() =>
-                    setCurrentPage((prev) =>
-                      Math.max(1, prev - 1)
-                    )
-                  }
-                  className="
+                  {/* PageSizeSelect REMOVED HERE */}
+
+                  <button
+                    type="button"
+                    disabled={safePage === 1}
+                    onClick={() =>
+                      setCurrentPage((prev) =>
+                        Math.max(1, prev - 1)
+                      )
+                    }
+                    className="
                     inline-flex h-8 items-center gap-1
                     rounded-lg border border-slate-200
                     bg-white px-2.5 text-[12px]
@@ -619,13 +532,13 @@ function IncidentModal({
                     dark:text-white/70
                     dark:hover:bg-white/[0.08]
                   "
-                >
-                  <ChevronLeft size={14} />
-                  Prev
-                </button>
+                  >
+                    <ChevronLeft size={14} />
+                    Prev
+                  </button>
 
-                <span
-                  className="
+                  <span
+                    className="
                     rounded-lg bg-white px-3 py-1.5
                     text-[12px] font-semibold
                     text-slate-700
@@ -634,22 +547,22 @@ function IncidentModal({
                     dark:text-white/80
                     dark:ring-white/10
                   "
-                >
-                  {safePage} / {totalPages}
-                </span>
+                  >
+                    {safePage} / {totalPages}
+                  </span>
 
-                <button
-                  type="button"
-                  disabled={safePage === totalPages}
-                  onClick={() =>
-                    setCurrentPage((prev) =>
-                      Math.min(
-                        totalPages,
-                        prev + 1
+                  <button
+                    type="button"
+                    disabled={safePage === totalPages}
+                    onClick={() =>
+                      setCurrentPage((prev) =>
+                        Math.min(
+                          totalPages,
+                          prev + 1
+                        )
                       )
-                    )
-                  }
-                  className="
+                    }
+                    className="
                     inline-flex h-8 items-center gap-1
                     rounded-lg border border-slate-200
                     bg-white px-2.5 text-[12px]
@@ -662,12 +575,12 @@ function IncidentModal({
                     dark:text-white/70
                     dark:hover:bg-white/[0.08]
                   "
-                >
-                  Next
-                  <ChevronRight size={14} />
-                </button>
+                  >
+                    Next
+                    <ChevronRight size={14} />
+                  </button>
+                </div>
               </div>
-            </div>
             )}
           </div>
         </div>
@@ -675,7 +588,6 @@ function IncidentModal({
     </div>
   )
 }
-
 
 /* ─────────────────────────────────────────────────────────────
    ENDPOINT STATUS MODAL
@@ -689,10 +601,12 @@ function EndpointStatusModal({
   isDark,
 }) {
   const [search, setSearch] = useState('')
-  const [pageSize, setPageSize] = useState(10)
   const [currentPage, setCurrentPage] = useState(1)
   const [isMounted, setIsMounted] = useState(false)
   const [isOpen, setIsOpen] = useState(false)
+
+  // Replaced hardcoded pageSize with a constant since the selector is removed
+  const pageSize = 10
 
   useEffect(() => {
     if (show) {
@@ -885,7 +799,7 @@ function EndpointStatusModal({
 
   useEffect(() => {
     setCurrentPage(1)
-  }, [search, pageSize, category])
+  }, [search, category])
 
   const totalPages = Math.max(
     1,
@@ -919,15 +833,13 @@ function EndpointStatusModal({
   return (
     <div
       onTransitionEnd={handleModalTransitionEnd}
-      className={`fixed inset-0 z-[9999] flex items-center justify-center bg-slate-950/55 p-4 backdrop-blur-sm transition-opacity duration-300 ease-in-out ${
-        isOpen ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'
-      }`}
+      className={`fixed inset-0 z-[9999] flex items-center justify-center bg-slate-950/55 p-4 backdrop-blur-sm transition-opacity duration-300 ease-in-out ${isOpen ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'
+        }`}
     >
       <div
         className={`
           flex h-[80vh] w-full max-w-6xl
-          flex-col overflow-hidden rounded-xl transition-all duration-300 ease-in-out ${
-            isOpen ? 'scale-100 opacity-100' : 'scale-95 opacity-0'
+          flex-col overflow-hidden rounded-xl transition-all duration-300 ease-in-out ${isOpen ? 'scale-100 opacity-100' : 'scale-95 opacity-0'
           }
 
           border border-slate-200 bg-white
@@ -1034,31 +946,25 @@ function EndpointStatusModal({
             "
           >
             <div className="min-h-0 flex-1 overflow-auto">
-              <table className="w-full text-[13px]">
-                <thead
-                  className="
-                    sticky top-0 z-10
-                    bg-slate-100
-                    dark:bg-white/[0.06]
-                  "
-                >
+              <table className="w-full min-w-[1000px] table-fixed border-separate border-spacing-0 text-[13px]">
+                <thead className="bg-slate-100 dark:bg-[#111827]">
                   <tr className="text-left text-slate-500 dark:text-white/50">
-                    <th className="border-b border-slate-200 px-4 py-3 text-[11px] font-semibold uppercase tracking-wide dark:border-white/[0.08]">
+                    <th className="sticky top-0 z-20 bg-slate-100 dark:bg-[#111827] border-b border-slate-200 px-4 py-3 text-[11px] font-semibold uppercase tracking-wide dark:border-white/[0.08]">
                       BRANCH
                     </th>
-                    <th className="border-b border-slate-200 px-4 py-3 text-[11px] font-semibold uppercase tracking-wide dark:border-white/[0.08]">
+                    <th className="sticky top-0 z-20 bg-slate-100 dark:bg-[#111827] border-b border-slate-200 px-4 py-3 text-[11px] font-semibold uppercase tracking-wide dark:border-white/[0.08]">
                       HOSTNAME
                     </th>
-                    <th className="border-b border-slate-200 px-4 py-3 text-[11px] font-semibold uppercase tracking-wide dark:border-white/[0.08]">
+                    <th className="sticky top-0 z-20 bg-slate-100 dark:bg-[#111827] border-b border-slate-200 px-4 py-3 text-[11px] font-semibold uppercase tracking-wide dark:border-white/[0.08]">
                       IP ADDRESS
                     </th>
-                    <th className="border-b border-slate-200 px-4 py-3 text-[11px] font-semibold uppercase tracking-wide dark:border-white/[0.08]">
+                    <th className="sticky top-0 z-20 bg-slate-100 dark:bg-[#111827] border-b border-slate-200 px-4 py-3 text-[11px] font-semibold uppercase tracking-wide dark:border-white/[0.08]">
                       USERNAME
                     </th>
-                    <th className="border-b border-slate-200 px-4 py-3 text-[11px] font-semibold uppercase tracking-wide dark:border-white/[0.08]">
+                    <th className="sticky top-0 z-20 bg-slate-100 dark:bg-[#111827] border-b border-slate-200 px-4 py-3 text-[11px] font-semibold uppercase tracking-wide dark:border-white/[0.08]">
                       STATUS
                     </th>
-                    <th className="border-b border-slate-200 px-4 py-3 text-[11px] font-semibold uppercase tracking-wide dark:border-white/[0.08]">
+                    <th className="sticky top-0 z-20 bg-slate-100 dark:bg-[#111827] border-b border-slate-200 px-4 py-3 text-[11px] font-semibold uppercase tracking-wide dark:border-white/[0.08]">
                       LAST COMMUNICATION
                     </th>
                   </tr>
@@ -1165,14 +1071,8 @@ function EndpointStatusModal({
               </span>
 
               <div className="flex items-center gap-2">
-                
-                <PageSizeSelect
-                  value={pageSize}
-                  onChange={(size) => {
-                    setPageSize(size)
-                    setCurrentPage(1)
-                  }}
-                />
+
+                {/* PageSizeSelect REMOVED HERE */}
 
                 <button
                   type="button"
@@ -1262,7 +1162,6 @@ function EndpointStatusModal({
   )
 }
 
-
 /* ─────────────────────────────────────────────────────────────
    MAIN DASHBOARD
 ───────────────────────────────────────────────────────────── */
@@ -1288,13 +1187,11 @@ export default function Dashboard() {
     ? 'rgba(255,255,255,0.07)'
     : '#e2e8f0'
 
-
   const [endpointStatus, setEndpointStatus] =
     useState(null)
 
   const endpointData =
     endpointStatus?.data || {}
-
 
   const [fileUploadSummary, setFileUploadSummary] =
     useState([])
@@ -1326,7 +1223,6 @@ export default function Dashboard() {
   const [UpDownDetailsData, setUpDownDetailsData] =
     useState([])
 
-
   const [modalState, setModalState] = useState({
     show: false,
     title: '',
@@ -1336,7 +1232,6 @@ export default function Dashboard() {
     error: '',
   })
 
-
   const [
     endpointModalState,
     setEndpointModalState,
@@ -1344,7 +1239,6 @@ export default function Dashboard() {
     show: false,
     category: '',
   })
-
 
   const openModal = (
     title,
@@ -1360,7 +1254,6 @@ export default function Dashboard() {
       error: '',
     })
   }
-
 
   const closeModal = () => {
     setModalState({
@@ -1474,14 +1367,12 @@ export default function Dashboard() {
     }
   }
 
-
   const openEndpointModal = (category) => {
     setEndpointModalState({
       show: true,
       category,
     })
   }
-
 
   const closeEndpointModal = () => {
     setEndpointModalState({
@@ -1490,13 +1381,11 @@ export default function Dashboard() {
     })
   }
 
-
   /* ─────────────────────────────────────────────────────────
      Mail Incident Data (placeholder)
   ───────────────────────────────────────────────────────── */
 
   const mailIncidentData = []
-
 
   /* ─────────────────────────────────────────────────────────
      File Type
@@ -1539,7 +1428,6 @@ export default function Dashboard() {
 
   }, [fileTypeData])
 
-
   /* ─────────────────────────────────────────────────────────
      Incident Summary
   ───────────────────────────────────────────────────────── */
@@ -1555,7 +1443,6 @@ export default function Dashboard() {
     {}
   )
 
-
   const webIncident =
     incidents['WEB UPLOAD'] || 0
 
@@ -1568,7 +1455,6 @@ export default function Dashboard() {
 
   const mailIncident =
     incidents['MAIL'] || 0
-
 
   /* ─────────────────────────────────────────────────────────
      File Upload Chart
@@ -1625,7 +1511,6 @@ export default function Dashboard() {
 
   }, [fileUploadSummary])
 
-
   /* ─────────────────────────────────────────────────────────
      Clipboard
   ───────────────────────────────────────────────────────── */
@@ -1639,7 +1524,7 @@ export default function Dashboard() {
 
       const mapped = clipboardData.map(
         (item) => ({
-          x: item[0],   
+          x: item[0],
           v: item[1],
         })
       )
@@ -1648,14 +1533,12 @@ export default function Dashboard() {
 
     }, [clipboardData])
 
-
   const Tip = (props) => (
     <ChartTip
       {...props}
       isDark={isDark}
     />
   )
-
 
   /* ─────────────────────────────────────────────────────────
      LOAD DASHBOARD
@@ -1706,12 +1589,10 @@ export default function Dashboard() {
 
       ])
 
-
       console.log(
         'UpDownDetails API DATA:',
         UpDownDetails?.data
       )
-
 
       setEndpointStatus(endpoint)
 
@@ -1755,7 +1636,6 @@ export default function Dashboard() {
         PreventedApplication?.data || []
       )
 
-
       setUpDownDetailsData(
         Array.isArray(UpDownDetails?.data)
           ? UpDownDetails.data
@@ -1773,15 +1653,12 @@ export default function Dashboard() {
 
   }
 
-
   useEffect(() => {
     loadDashboard()
   }, [])
 
-
   return (
     <div className="flex flex-col gap-2">
-
 
       {/* ═══════════════════════════════════════════════════════
           ROW 1
@@ -1789,13 +1666,11 @@ export default function Dashboard() {
 
       <div className="grid grid-cols-5 gap-4">
 
-
         <DCard className="col-span-1">
 
           <STitle>
             Endpoint Status
           </STitle>
-
 
           <div className="flex flex-col gap-3">
 
@@ -1856,7 +1731,6 @@ export default function Dashboard() {
 
                 </div>
 
-
                 <div
                   className="
                     h-1.5 rounded-full
@@ -1886,7 +1760,6 @@ export default function Dashboard() {
           </div>
 
         </DCard>
-
 
         <DCard
           className="
@@ -1942,7 +1815,6 @@ export default function Dashboard() {
 
           </div>
 
-
           <CircleProgress
             pct={20}
             color="#7094ff"
@@ -1952,7 +1824,6 @@ export default function Dashboard() {
           />
 
         </DCard>
-
 
         <DCard
           className="
@@ -2007,7 +1878,6 @@ export default function Dashboard() {
 
           </div>
 
-
           <CircleProgress
             pct={40}
             color="#22c55e"
@@ -2017,7 +1887,6 @@ export default function Dashboard() {
           />
 
         </DCard>
-
 
         <DCard
           className="
@@ -2078,7 +1947,6 @@ export default function Dashboard() {
 
           </div>
 
-
           <CircleProgress
             pct={60}
             color="#f59e0b"
@@ -2088,7 +1956,6 @@ export default function Dashboard() {
           />
 
         </DCard>
-
 
         <DCard
           className="
@@ -2143,7 +2010,6 @@ export default function Dashboard() {
 
           </div>
 
-
           <CircleProgress
             pct={80}
             color="#ef4444"
@@ -2156,7 +2022,6 @@ export default function Dashboard() {
 
       </div>
 
-
       {/* ═══════════════════════════════════════════════════════
           ROW 2
       ═══════════════════════════════════════════════════════ */}
@@ -2164,7 +2029,6 @@ export default function Dashboard() {
       <div>
 
         <div className="grid grid-cols-12 gap-2">
-
 
           <DCard className="col-span-4">
 
@@ -2182,7 +2046,6 @@ export default function Dashboard() {
 
           </DCard>
 
-
           <DCard className="col-span-4">
 
             <STitle>
@@ -2195,7 +2058,6 @@ export default function Dashboard() {
             />
 
           </DCard>
-
 
           <DCard className="col-span-4">
 
@@ -2213,13 +2075,11 @@ export default function Dashboard() {
 
       </div>
 
-
       {/* ═══════════════════════════════════════════════════════
           ROW 3
       ═══════════════════════════════════════════════════════ */}
 
       <div className="grid grid-cols-12 gap-2">
-
 
         <DCard className="col-span-3">
 
@@ -2232,7 +2092,6 @@ export default function Dashboard() {
           />
 
         </DCard>
-
 
         <DCard className="col-span-5">
 
@@ -2250,9 +2109,7 @@ export default function Dashboard() {
 
         </DCard>
 
-
         <div className="col-span-4 flex flex-col gap-2">
-
 
           <DCard
             className="
@@ -2273,7 +2130,6 @@ export default function Dashboard() {
             />
 
           </DCard>
-
 
           <DCard className="rounded-t-none">
 
@@ -2297,13 +2153,11 @@ export default function Dashboard() {
 
       </div>
 
-
       {/* ═══════════════════════════════════════════════════════
           ROW 4
       ═══════════════════════════════════════════════════════ */}
 
       <div className="grid grid-cols-12 gap-3">
-
 
         <DCard
           className="col-span-7"
@@ -2319,7 +2173,6 @@ export default function Dashboard() {
 
         </DCard>
 
-
         <DCard className="col-span-5">
 
           <PreventedApplicationChart
@@ -2333,7 +2186,6 @@ export default function Dashboard() {
         </DCard>
 
       </div>
-
 
       {/* ═══════════════════════════════════════════════════════
           GENERIC INCIDENT MODAL
@@ -2349,7 +2201,6 @@ export default function Dashboard() {
         loading={modalState.loading}
         error={modalState.error}
       />
-
 
       {/* ═══════════════════════════════════════════════════════
           ENDPOINT STATUS MODAL

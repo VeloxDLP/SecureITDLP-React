@@ -265,11 +265,20 @@ export const dashboardService = {
     return data;
   },
 
+
+getOrganisationIncident: async (timeSlot) => {
+  const { data } = await axiosInstance.post(
+    `${API_ENDPOINTS.DASHBOARD.ORGANISATION_INCIDENT}/${encodeURIComponent(timeSlot)}`
+  );
+
+  return data;
+},
+
   getLivePolicyStatus: async (eventIds) => {
     const { data } = await axiosInstance.get(
       API_ENDPOINTS.VIEWDEVICE.GET_LIVE_POLICY_STATUS,
       {
-        params: { eventIds }, 
+        params: { eventIds },
       },
     );
     return data;
@@ -314,6 +323,13 @@ export const dashboardService = {
     return data;
   },
 
+  getSelf_protection_Policies: async () => {
+    const { data } = await axiosInstance.get(
+      API_ENDPOINTS.SELF_PROTECTION.GET_SELF_PROTECTION_POLICY,
+    );
+    return data;
+  },
+
   // [Drive API]
   getDrivePolicies: async () => {
     const { data } = await axiosInstance.get(
@@ -322,7 +338,7 @@ export const dashboardService = {
     return data;
   },
 
-   addDrivePolicy: async (requestData) => {
+  addDrivePolicy: async (requestData) => {
     const { data } = await axiosInstance.post(
       API_ENDPOINTS.Drive_Control.ADD_DRIVE_POLICY,
       requestData,
@@ -355,6 +371,22 @@ export const dashboardService = {
     return data;
   },
 
+   addUSBEncryptionPolicy: async (requestData) => {
+    const { data } = await axiosInstance.post(
+      API_ENDPOINTS.USB_Policy.ADD_USB_ENCRYPTION_POLICY,
+      requestData,
+    );
+    return data;
+  },
+
+  addSelfProtectionPolicy: async (requestData) => {
+    const { data } = await axiosInstance.post(
+      API_ENDPOINTS.SELF_PROTECTION.ADD_SELF_PROTECTION_POLICY,
+      requestData,
+    );
+    return data;
+  },
+
   //[Post APIS]//
 
   CreateApplicationUser: async (UserData) => {
@@ -368,6 +400,13 @@ export const dashboardService = {
   GetApplicationUser: async () => {
     const { data } = await axiosInstance.get(
       API_ENDPOINTS.AUTH.APPLICATIONUSERS,
+    );
+    return data;
+  },
+  updateUserscope: async (requestData) => {
+    const { data } = await axiosInstance.put(
+      API_ENDPOINTS.AUTH.UPDATE_USER_SCOPE,
+      requestData,
     );
     return data;
   },
@@ -386,12 +425,20 @@ export const dashboardService = {
     return data;
   },
 
-  getEventWiseModalData: async (eventType) => {
-  const { data } = await axiosInstance.get(
-    `${API_ENDPOINTS.DASHBOARD.EVENT_WISE_MODAL_DATA}/${encodeURIComponent(eventType)}`,
+getDevicesByBranch:async(branch)=>{
+  const {data}=await axiosInstance.get(
+    `${API_ENDPOINTS.VIEWDEVICE.GET_DEVICES_ON_BRANCH}/${branch}`,
   );
   return data;
 },
+
+
+  getEventWiseModalData: async (eventType) => {
+    const { data } = await axiosInstance.get(
+      `${API_ENDPOINTS.DASHBOARD.EVENT_WISE_MODAL_DATA}/${encodeURIComponent(eventType)}`,
+    );
+    return data;
+  },
 
   getIncidentByChannelModal: async (channel) => {
     const { data } = await axiosInstance.post(
@@ -443,7 +490,7 @@ export const dashboardService = {
 
   getApplicationPolicies: async () => {
     const { data } = await axiosInstance.get(
-      API_ENDPOINTS.APPLICATION_CONTROL.APPLICATION_CONTROLDATA, // 👈 corrected
+      API_ENDPOINTS.APPLICATION_CONTROL.APPLICATION_CONTROLDATA,
     );
     return data;
   },
@@ -451,6 +498,38 @@ export const dashboardService = {
   getApplicationCount: async (requestData) => {
     const { data } = await axiosInstance.post(
       API_ENDPOINTS.APPLICATION_CONTROL.VIEW_APPLICATION_COUNT,
+      requestData,
+    );
+    return data;
+  },
+
+
+  getWebsiteViewPolicies: async () => {
+    const { data } = await axiosInstance.get(
+      "/WebsiteControl/WebsiteViewPolicies", 
+    );
+    return data;
+  },
+
+  setApplicationMode: async (requestData) => {
+    const { data } = await axiosInstance.post(
+      API_ENDPOINTS.APPLICATION_CONTROL.SET_MODE,
+      requestData,
+    );
+    return data;
+  },
+
+  addWhitelistFromBlacklist: async (requestData) => {
+    const { data } = await axiosInstance.post(
+      API_ENDPOINTS.APPLICATION_CONTROL.WHITELIST_APPLICATION,
+      requestData,
+    );
+    return data;
+  },
+
+   addBlacklistFromWhitelist : async (requestData) => {
+    const { data } = await axiosInstance.post(
+      API_ENDPOINTS.APPLICATION_CONTROL.BLACKLIST_APPLICATION,
       requestData,
     );
     return data;
@@ -464,20 +543,46 @@ export const dashboardService = {
     return data;
   },
 
- getApplicationBlacklisted: async (requestData) => {
-  const { data } = await axiosInstance.post(
-    API_ENDPOINTS.APPLICATION_CONTROL.APPLICATION_BLACKLISTED,
-    requestData,
-    {
-      headers: { "Content-Type": "application/json" },
-    }
-  );
-  return data;
-},
-
-    saveNetworkPolicy: async (requestData) => {
+  getApplicationBlacklisted: async (requestData) => {
     const { data } = await axiosInstance.post(
-      API_ENDPOINTS.NETWORK_POLICY.SAVE_NEWTORK_POLICY, requestData,);
+      API_ENDPOINTS.APPLICATION_CONTROL.APPLICATION_BLACKLISTED,
+      requestData,
+      {
+        headers: { "Content-Type": "application/json" },
+      },
+    );
+    return data;
+  },
+
+  //[Network policy API]
+
+  saveNetworkPolicy: async (requestData) => {
+    const { data } = await axiosInstance.post(
+      API_ENDPOINTS.NETWORK_POLICY.SAVE_NEWTORK_POLICY,
+      requestData,
+    );
+    return data;
+  },
+
+  ApplyNetworkPolicy: async (requestData) => {
+    const { data } = await axiosInstance.post(
+      API_ENDPOINTS.NETWORK_POLICY.APPLY_NETWORK_POLICY,
+      requestData,
+    );
+    return data;
+  },
+  DeleteNetworkPolicy: async (requestData) => {
+    const { data } = await axiosInstance.post(
+      API_ENDPOINTS.NETWORK_POLICY.DELETE_NETWORK_POLICY,
+      requestData,
+    );
+    return data;
+  },
+  getDeviceActivePolicy: async (computerName) => {
+    const { data } = await axiosInstance.get(
+      `${API_ENDPOINTS.DeviceActivePollicy.DEVICE_ACTIVE_POLICY}/${computerName}`,
+    );
+
     return data;
   },
 
@@ -492,9 +597,79 @@ export const dashboardService = {
     return data;
   },
 
-  getApplicationWhitelisted: async () => {
+  //[Device Manger]
+  ModifyClientBranch: async (requestData) => {
+    const { data } = await axiosInstance.post(
+      API_ENDPOINTS.VIEWDEVICE.CHANGE_DEVICE_BRANCH,
+      requestData,
+    );
+    return data;
+  },
+
+
+  //[Website Control]
+  saveNewWebsite: async (requestData) => {
+    const { data } = await axiosInstance.post(
+      API_ENDPOINTS.WEBSITE_CONTROL.SAVE_WEBSITE,
+      requestData,
+    );
+    return data;
+  },
+
+  addWebsitePolicy: async (requestData) => {
+    const { data } = await axiosInstance.post(
+      API_ENDPOINTS.WEBSITE_CONTROL.ADD_WEBSITE_POLICY,
+      requestData,
+    );
+    return data;
+  },
+
+
+  //[Device Policy Details API]
+  getDeviceActivePolicy: async (computerName) => {
     const { data } = await axiosInstance.get(
+      `${API_ENDPOINTS.DeviceActivePollicy.DEVICE_ACTIVE_POLICY}/${encodeURIComponent(computerName)}`,
+    );
+
+    return data;
+  },
+
+  //[Asset Inventory API]
+
+  getHardwareDetailsByHost: async (hostName) => {
+    const { data } = await axiosInstance.get(
+      `${API_ENDPOINTS.ASSET_INVENTORY.HARDWARE_DETAILS}/${hostName}`,
+    );
+
+    return data;
+  },
+
+  getCpuRamDetailsByHost: async (hostName) => {
+    const { data } = await axiosInstance.get(
+      `${API_ENDPOINTS.ASSET_INVENTORY.CPU_RAM_DETAILS}/${encodeURIComponent(hostName)}`,
+    );
+    return data;
+  },
+
+  getOperatingSystemByHost: async (hostName) => {
+    const { data } = await axiosInstance.get(
+      `${API_ENDPOINTS.ASSET_INVENTORY.OS_INFO}/${hostName}`,
+    );
+    return data;
+  },
+
+  //  Drive Details 
+  getDriveDetailsByHost: async (hostName) => {
+    const { data } = await axiosInstance.get(
+      `${API_ENDPOINTS.ASSET_INVENTORY.DRIVE_DETAILS}/${hostName}`,
+    );
+    return data;
+  },
+
+  getApplicationWhitelisted: async (requestData) => {
+    const { data } = await axiosInstance.post(
       API_ENDPOINTS.APPLICATION_CONTROL.APPLICATION_WHITELISTED,
+      requestData,
     );
     return data;
   },
@@ -521,31 +696,39 @@ export const dashboardService = {
     return data;
   },
 
-getTotalScannedFiles: async () => {
-  const { data } = await axiosInstance.get(
-    API_ENDPOINTS.DATA_CLASSIFICATION.TOTAL_SCANNED_FILES
-  );
-  return data;
-},
+  getTotalScannedFiles: async () => {
+    const { data } = await axiosInstance.get(
+      API_ENDPOINTS.DATA_CLASSIFICATION.TOTAL_SCANNED_FILES,
+    );
+    return data;
+  },
 
   getLabelCounts: async () => {
     const { data } = await axiosInstance.get(
-      API_ENDPOINTS.DATA_CLASSIFICATION.LABEL_COUNTS
+      API_ENDPOINTS.DATA_CLASSIFICATION.LABEL_COUNTS,
     );
     return data;
   },
 
-    getClassificationFiles: async () => {
+  getClassificationFiles: async () => {
     const { data } = await axiosInstance.get(
-      API_ENDPOINTS.DATA_CLASSIFICATION.MASTER
+      API_ENDPOINTS.DATA_CLASSIFICATION.MASTER,
     );
     return data;
   },
-
 
   getFilesByLabel: async (label) => {
     const { data } = await axiosInstance.get(
-      `${API_ENDPOINTS.DATA_CLASSIFICATION.FILES_BY_LABEL}/${encodeURIComponent(label)}`
+      `${API_ENDPOINTS.DATA_CLASSIFICATION.FILES_BY_LABEL}/${encodeURIComponent(label)}`,
+    );
+    return data;
+  },
+
+  getIpAddressesByBranchAndOs: async (requestData) => {
+    const { data } = await axiosInstance.post(
+      API_ENDPOINTS.VIEWDEVICE.IP_ADDRESSES_BY_BRANCH_AND_OS,
+      requestData,
+      { headers: { "Content-Type": "application/json" } },
     );
     return data;
   },
@@ -558,19 +741,25 @@ getTotalScannedFiles: async () => {
   },
   getExtensionCounts: async () => {
     const { data } = await axiosInstance.get(
-      API_ENDPOINTS.DATA_CLASSIFICATION.EXTENSION_COUNTS
+      API_ENDPOINTS.DATA_CLASSIFICATION.EXTENSION_COUNTS,
     );
     return data;
   },
 
-    getFilesByExtension: async (extension) => {
+    getAllWebsites: async () => {
     const { data } = await axiosInstance.get(
-      `${API_ENDPOINTS.DATA_CLASSIFICATION.FILES_BY_EXTENSION}/${encodeURIComponent(extension)}`
+      API_ENDPOINTS.WEBSITE_CONTROL.ALL_WEBSITES,
     );
     return data;
   },
+  
 
-
+  getFilesByExtension: async (extension) => {
+    const { data } = await axiosInstance.get(
+      `${API_ENDPOINTS.DATA_CLASSIFICATION.FILES_BY_EXTENSION}/${encodeURIComponent(extension)}`,
+    );
+    return data;
+  },
 };
 
 

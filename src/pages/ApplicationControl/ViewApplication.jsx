@@ -178,7 +178,7 @@ function MultiSelectDropdown({
           }
         >
           {values.length > 0
-            ? `${values.length} device${values.length !== 1 ? "s" : ""} selected`
+            ? `${values.length} Device${values.length !== 1 ? "s" : ""} selected`
             : placeholder}
         </span>
 

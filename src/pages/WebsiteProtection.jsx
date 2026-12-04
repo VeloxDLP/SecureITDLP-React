@@ -1,12 +1,12 @@
 import React, { useState, useRef, useEffect } from 'react'
 import {
   Globe, Plus, Eye, RotateCcw, Check, AlertTriangle,
-  ShieldCheck, Trash2, Search, Filter, ChevronDown, X,
+  ShieldCheck, Trash2, Search, ChevronDown, X, Loader2,
 } from 'lucide-react'
 import { useTheme } from '../context/ThemeContext'
-import usbApi from '../api/usbApi'
 import { alert as showAlert } from '../components/ui/AlertModal'
 import { dashboardService } from '../services/dashboardService'
+import PolicyStatusTracker from './PolicyStatusTracker/PolicyStatusTracker'
 
 /* ─────────────────────────────────────────────────────────────
    STATUS PILL — UP / DOWN indicator
@@ -21,8 +21,8 @@ function StatusPill({ status }) {
   const styles = isUp
     ? 'text-emerald-400 border-emerald-500/40 bg-emerald-500/[0.08]'
     : isDown
-    ? 'text-rose-400 border-rose-500/40 bg-rose-500/[0.08]'
-    : 'text-slate-400 border-slate-500/40 bg-slate-500/[0.08]'
+      ? 'text-rose-400 border-rose-500/40 bg-rose-500/[0.08]'
+      : 'text-slate-400 border-slate-500/40 bg-slate-500/[0.08]'
 
   return (
     <span
@@ -34,29 +34,13 @@ function StatusPill({ status }) {
 }
 
 /* ─────────────────────────────────────────────────────────────
-   WEBSITES
+   WEBSITES — fallback (used if backend returns nothing / on error)
 ───────────────────────────────────────────────────────────── */
-const WEBSITES = [
-  'www.facebook.com',
-  'www.youtube.com',
-  'www.twitter.com',
-  'www.instagram.com',
-  'www.behance.com',
-  'www.x.com',
-  'www.snapchat.com',
-  'www.pinterest.com',
-  'www.linkedin.com',
-  'www.netflix.com',
-  'www.amazon.com',
-  'www.reddit.com',
-]
-
-const DUMMY_POLICIES = [
-  { id: 1, branch: 'HQ – Mumbai',        device: 'DESKTOP-MUM01', deviceType: 'USB', mode: 'Prevent', addedOn: '2025-05-01' },
-  { id: 2, branch: 'Branch – Delhi',     device: 'DESKTOP-DEL01', deviceType: 'USB', mode: 'Allow',   addedOn: '2025-05-03' },
-  { id: 3, branch: 'Branch – Bengaluru', device: 'LAPTOP-BLR02',  deviceType: 'USB', mode: 'Prevent', addedOn: '2025-05-07' },
-  { id: 4, branch: 'HQ – Mumbai',        device: 'LAPTOP-MUM04',  deviceType: 'USB', mode: 'Allow',   addedOn: '2025-05-10' },
-  { id: 5, branch: 'Branch – Chennai',   device: 'DESKTOP-CHN01', deviceType: 'USB', mode: 'Prevent', addedOn: '2025-05-12' },
+const FALLBACK_WEBSITES = [
+  'www.facebook.com', 'www.youtube.com', 'www.twitter.com',
+  'www.instagram.com', 'www.behance.com', 'www.x.com',
+  'www.snapchat.com', 'www.pinterest.com', 'www.linkedin.com',
+  'www.netflix.com', 'www.amazon.com', 'www.reddit.com',
 ]
 
 /* ─────────────────────────────────────────────────────────────
@@ -296,7 +280,7 @@ function Dropdown({
 }
 
 /* ─────────────────────────────────────────────────────────────
-   MULTI SELECT DROPDOWN — count-only trigger
+   MULTI SELECT DROPDOWN — with Select All & Status Counter
 ───────────────────────────────────────────────────────────── */
 function MultiSelectDropdown({
   values = [],
@@ -306,6 +290,7 @@ function MultiSelectDropdown({
   disabled = false,
   searchable = false,
   error = false,
+  itemName = 'item',
 }) {
   const { isDark } = useTheme()
   const [open, setOpen] = useState(false)
@@ -324,6 +309,9 @@ function MultiSelectDropdown({
 
   const allSelected =
     filtered.length > 0 && filtered.every(o => values.includes(o.value))
+
+  const upCount = filtered.filter(o => String(o.status).toLowerCase() === 'up').length
+  const downCount = filtered.filter(o => String(o.status).toLowerCase() === 'down').length
 
   useEffect(() => {
     if (open) setHighlighted(0)
@@ -408,10 +396,9 @@ function MultiSelectDropdown({
     }
   }
 
-  /* Text shown on trigger — count only */
   const displayText =
     values.length > 0
-      ? `${values.length} device${values.length !== 1 ? 's' : ''} selected`
+      ? `${values.length} ${itemName}${values.length !== 1 ? 's' : ''} selected`
       : placeholder
 
   return (
@@ -438,9 +425,8 @@ function MultiSelectDropdown({
         `}
       >
         <span
-          className={`truncate flex-1 text-left text-[13px] ${
-            values.length > 0 ? '' : isDark ? 'text-[#666]' : 'text-slate-400'
-          }`}
+          className={`truncate flex-1 text-left text-[13px] ${values.length > 0 ? '' : isDark ? 'text-[#666]' : 'text-slate-400'
+            }`}
         >
           {displayText}
         </span>
@@ -464,8 +450,6 @@ function MultiSelectDropdown({
               : 'bg-white/95 border-slate-200 backdrop-blur-2xl'}
           `}
         >
-   
-
           {searchable && (
             <div className={`p-2 border-b ${isDark ? 'border-white/[0.06]' : 'border-slate-100'}`}>
               <div className="relative">
@@ -484,6 +468,31 @@ function MultiSelectDropdown({
               </div>
             </div>
           )}
+
+          <div className={`px-3 py-2 border-b flex justify-between items-center ${isDark ? 'border-white/[0.06] bg-[#0a101d]' : 'border-slate-100 bg-slate-50/50'}`}>
+            <button
+              type="button"
+              onClick={(e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                toggleSelectAll();
+              }}
+              className={`text-[12px] font-medium flex items-center gap-2 transition-colors
+                ${isDark ? 'text-slate-300 hover:text-white' : 'text-slate-600 hover:text-slate-900'}`}
+            >
+              <div className={`w-4 h-4 rounded border flex items-center justify-center transition-colors
+                ${allSelected ? 'bg-[#7094ff] border-[#7094ff]' : isDark ? 'border-slate-500' : 'border-slate-300'}`}>
+                {allSelected && <Check size={11} className="text-white" />}
+              </div>
+              {allSelected ? 'Deselect all' : 'Select all'}
+            </button>
+
+            {filtered.some(o => o.status) && (
+              <span className={`text-[10px] ${isDark ? 'text-slate-500' : 'text-slate-400'}`}>
+                {upCount} Up / {downCount} Down
+              </span>
+            )}
+          </div>
 
           <div ref={listRef} className="max-h-56 overflow-y-auto py-1">
             {filtered.length === 0 ? (
@@ -551,7 +560,7 @@ function GlassButton({
         WebkitBackdropFilter: 'blur(16px)',
         boxShadow: isDark
           ? 'inset 0 1px 0 rgba(255,255,255,0.06)'
-          : '0 2px 8px rgba(0,0,0,0.06), inset 0 1px 0 rgba(255,255,255,0.9)',
+          : '0 2px 8px   rgba(0,0,0,0.06), inset 0 1px 0 rgba(255,255,255,0.9)',
       },
     },
     primary: {
@@ -637,7 +646,7 @@ function GlassButton({
 ───────────────────────────────────────────────────────────── */
 function Badge({ mode }) {
   const base = 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold border'
-  if (mode === 'Allow')
+  if (mode === 'Allow' || mode === 'allow')
     return <span className={`${base} bg-emerald-500/10 text-emerald-500 border-emerald-500/20`}>
       <Check size={10} /> Allow
     </span>
@@ -670,6 +679,180 @@ function GlassCard({ children, className = '' }) {
 }
 
 /* ─────────────────────────────────────────────────────────────
+   ADD WEBSITE
+───────────────────────────────────────────────────────────── */
+function AddWebsite() {
+  const { isDark } = useTheme()
+  const [website, setWebsite] = useState('')
+  const [websites, setWebsites] = useState([])
+
+  const handleAddWebsite = () => {
+    const value = website.trim()
+    if (!value) return
+
+    if (websites.some(site => site.toLowerCase() === value.toLowerCase())) {
+      showAlert({
+        icon: 'warning',
+        title: 'Duplicate Website',
+        text: 'This website is already added.',
+      })
+      return
+    }
+
+    setWebsites(prev => [...prev, value])
+    setWebsite('')
+  }
+
+  const handleRemoveWebsite = index => {
+    setWebsites(prev => prev.filter((_, i) => i !== index))
+  }
+
+  const handleReset = () => {
+    setWebsite('')
+    setWebsites([])
+  }
+
+  const handleSubmit = async () => {
+    if (websites.length === 0) {
+      showAlert({
+        icon: 'warning',
+        title: 'No Websites Added',
+        text: 'Please add at least one website before submitting.',
+      })
+      return
+    }
+
+    const payload = { website: websites }
+
+    try {
+      const response = await dashboardService.saveNewWebsite(payload)
+      if (response?.success) {
+        showAlert({
+          icon: 'success',
+          title: 'Success',
+          text: response.message || 'Websites saved successfully.',
+        })
+
+        setWebsites([])
+        setWebsite('')
+      } else {
+        showAlert({
+          icon: 'error',
+          title: 'Save Failed',
+          text: response?.message || 'Unable to save websites.',
+        })
+      }
+    } catch (error) {
+      const errorMessage =
+        error.response?.data?.message ||
+        error.response?.data?.data ||
+        error.message ||
+        'Something went wrong while saving websites.'
+
+      showAlert({
+        icon: 'error',
+        title: 'Website Already Exists / Error',
+        text: errorMessage,
+      })
+
+      console.error('Save Website Error:', error)
+    }
+  }
+
+  return (
+    <GlassCard className="p-6 mb-5">
+      <div className="max-w-2xl">
+        <label className={`block text-[12px] font-medium mb-2
+          ${isDark ? 'text-slate-300' : 'text-slate-600'}`}>
+          Website
+        </label>
+
+        <div className={`flex items-center gap-2 px-3 rounded-lg border
+          ${isDark
+            ? 'bg-[#111827] border-white/[0.10]'
+            : 'bg-white border-slate-200'}`}>
+          <input
+            type="text"
+            value={website}
+            onChange={e => setWebsite(e.target.value)}
+            onKeyDown={e => {
+              if (e.key === 'Enter') {
+                e.preventDefault()
+                handleAddWebsite()
+              }
+            }}
+            placeholder="www.test.com"
+            className={`flex-1 min-w-0 py-3 text-[13px] outline-none bg-transparent
+              ${isDark
+                ? 'text-slate-200 placeholder-slate-500'
+                : 'text-slate-700 placeholder-slate-400'}`}
+          />
+
+          <button
+            type="button"
+            onClick={handleAddWebsite}
+            disabled={!website.trim()}
+            className="w-7 h-7 rounded-md flex items-center justify-center
+              bg-[#597DFF] text-white hover:bg-[#4569e8]
+              disabled:opacity-40 transition-all"
+          >
+            <Plus size={17} />
+          </button>
+        </div>
+
+        <div className="flex justify-end mt-2">
+          <span className="text-[10px] text-[#597DFF]">
+            {websites.length} website(s) added
+          </span>
+        </div>
+
+        <div className="flex flex-wrap gap-2">
+          {websites.map((site, index) => (
+            <div
+              key={`${site}-${index}`}
+              className={`flex items-center gap-2 px-3 py-1.5
+                rounded-full border text-[12px]
+                ${isDark
+                  ? 'bg-[#1e293b] border-white/[0.08] text-slate-200'
+                  : 'bg-[#f0f5ff] border-[#dce6f8] text-slate-700'}`}
+            >
+              {site}
+
+              <button
+                type="button"
+                onClick={() => handleRemoveWebsite(index)}
+                className="text-slate-400 hover:text-rose-500"
+              >
+                <X size={13} />
+              </button>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      <div className="flex items-center justify-end gap-3 mt-6">
+        <GlassButton
+          onClick={handleReset}
+          variant="default"
+          className="px-4 py-2"
+        >
+          <RotateCcw size={13} /> Reset
+        </GlassButton>
+
+        <GlassButton
+          onClick={handleSubmit}
+          variant="primary"
+          disabled={websites.length === 0}
+          className="px-5 py-2 font-semibold"
+        >
+          <Check size={13} /> Submit
+        </GlassButton>
+      </div>
+    </GlassCard>
+  )
+}
+
+/* ─────────────────────────────────────────────────────────────
    ADD FORM — Device (multi-select) + Websites (multi-select)
 ───────────────────────────────────────────────────────────── */
 function AddForm({ branches, onAdd }) {
@@ -680,6 +863,40 @@ function AddForm({ branches, onAdd }) {
   const [fetchedDevices, setFetchedDevices] = useState([])
   const [devicesLoading, setDevicesLoading] = useState(false)
 
+  const [websiteOptions, setWebsiteOptions] = useState([])
+  const [websitesLoading, setWebsitesLoading] = useState(false)
+
+  const [trackedEventIds, setTrackedEventIds] = useState([])
+  const [busy, setBusy] = useState(false)
+  const isTracking = trackedEventIds.length > 0
+  const trackerRef = useRef(null)
+  const lastPolicyRef = useRef(null)
+
+  useEffect(() => {
+    if (isTracking) trackerRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  }, [isTracking])
+
+  useEffect(() => {
+    let cancelled = false
+    const loadWebsites = async () => {
+      try {
+        setWebsitesLoading(true)
+        const res = await dashboardService.getAllWebsites()
+        const list = Array.isArray(res?.data) ? res.data : []
+        if (!cancelled) {
+          setWebsiteOptions(list.length > 0 ? list : FALLBACK_WEBSITES)
+        }
+      } catch (err) {
+        console.error('Error loading websites:', err)
+        if (!cancelled) setWebsiteOptions(FALLBACK_WEBSITES)
+      } finally {
+        if (!cancelled) setWebsitesLoading(false)
+      }
+    }
+    loadWebsites()
+    return () => { cancelled = true }
+  }, [])
+
   const set = k => v => setForm(f => ({ ...f, [k]: v }))
 
   const branchOptions = (branches || []).map(b => {
@@ -688,12 +905,10 @@ function AddForm({ branches, onAdd }) {
     return { value, label: value }
   })
 
-  /* Map devices → { value, label, status } */
   const deviceOptions = (fetchedDevices || []).map((device, idx) => {
     if (typeof device === 'string' || typeof device === 'number') {
       return { value: String(device), label: String(device), status: null }
     }
-
     const value =
       device?.deviceName ??
       device?.device ??
@@ -703,13 +918,15 @@ function AddForm({ branches, onAdd }) {
       device?.ipAddress ??
       device?.value ??
       `Device ${idx + 1}`
-
     const status = device?.agentStatus ?? device?.status ?? null
-
     return { value, label: value, status }
   })
 
-  const websiteNames = WEBSITES.map(site => ({ value: site, label: site }))
+  const websiteNames = (websiteOptions || []).map(site => ({
+    value: site,
+    label: site,
+  }))
+
   const modeOptions = [
     { value: 'Allow', label: 'Allow' },
     { value: 'Prevent', label: 'Prevent' },
@@ -724,7 +941,6 @@ function AddForm({ branches, onAdd }) {
   const handleBranchChange = async branch => {
     setForm(f => ({ ...f, branch, devices: [] }))
     setFetchedDevices([])
-
     if (!branch) return
 
     try {
@@ -741,60 +957,74 @@ function AddForm({ branches, onAdd }) {
 
   const handleSubmit = async () => {
     setSubmitted(true)
-    if (!isValid) return
+    if (!isValid || busy || isTracking) return
 
     const branchName = branchOptions.find(b => b.value === form.branch)?.label
 
-    setSuccess(false)
-
-    try {
-      /* Build one target per selected device */
-      const targets = form.devices.map(dev => ({
-        hostName: dev,
-        branch: branchName,
-        ipAddress: '192.168.0.44',
-      }))
-
-      await usbApi.post('/api/usb', {
-        client: 'NA',
-        websites: form.websites,
-        modeOfAccess: form.mode.toLowerCase(),
-        targets,
-      })
-
-      onAdd({ ...form, branchName })
-
-      await showAlert({
-        icon: 'success',
-        title: 'Policy Saved',
-        text: `Website policy for ${form.devices.length} device${form.devices.length !== 1 ? 's' : ''} has been added successfully.`,
-        timer: 2500,
-        timerProgressBar: true,
-        showConfirmButton: false,
-      })
-
-      setSubmitted(false)
-      setForm({ branch: '', devices: [], websites: [], mode: '' })
-      setFetchedDevices([])
-    } catch (err) {
-      const message =
-        err?.response?.data?.message ||
-        err?.message ||
-        'Something went wrong. Please try again.'
-
-      showAlert({
-        icon: 'error',
-        title: 'Submission Failed',
-        text: message,
-        confirmButtonText: 'Retry',
-      })
+    const payload = {
+      branch: branchName || form.branch,
+      devices: form.devices,
+      websites: form.websites,
+      mode: form.mode,
     }
+
+    setBusy(true)
+    try {
+      const response = await dashboardService.addWebsitePolicy(payload)
+
+      const body = response?.data
+      const eventIds = Array.isArray(body)
+        ? body
+        : Array.isArray(body?.data)
+          ? body.data
+          : Array.isArray(response)
+            ? response
+            : []
+
+      if (eventIds.length > 0) {
+        lastPolicyRef.current = { ...form, branchName: payload.branch }
+        setTrackedEventIds(eventIds)
+      } else {
+        await showAlert({
+          icon: 'error',
+          title: 'Policy Failed',
+          text: response?.message || 'Error sending policy',
+          confirmButtonText: 'Cancel',
+        })
+      }
+    } catch (err) {
+      console.error('Error adding website policy:', err)
+      await showAlert({
+        icon: 'error',
+        title: 'Policy Failed',
+        text: err?.response?.data?.message || err?.message || 'Error sending policy',
+        confirmButtonText: 'Cancel',
+      })
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  const handleReset = () => {
+    setForm({ branch: '', devices: [], websites: [], mode: '' })
+    setSubmitted(false)
+    setFetchedDevices([])
+    setSuccess(false)
+  }
+
+  const handleTrackerClose = () => {
+    setTrackedEventIds([])
+    const policy = lastPolicyRef.current
+    lastPolicyRef.current = null
+    handleReset()
+    if (policy && onAdd) onAdd(policy)
   }
 
   const labelCls = `block text-[11px] font-semibold uppercase tracking-wider mb-1.5
                     ${isDark ? 'text-slate-500' : 'text-slate-400'}`
 
   return (
+    <>
     <GlassCard className="p-6 mb-5">
       <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-5 mb-6">
 
@@ -823,6 +1053,7 @@ function AddForm({ branches, onAdd }) {
             values={form.devices}
             onChange={set('devices')}
             options={deviceOptions}
+            itemName="device"
             placeholder={
               devicesLoading
                 ? 'Loading devices...'
@@ -834,21 +1065,33 @@ function AddForm({ branches, onAdd }) {
             searchable
             error={submitted && form.devices.length === 0}
           />
-          {submitted && form.devices.length === 0  && <p className="text-[10px] text-rose-500 mt-1">Required</p>}
+          {submitted && form.devices.length === 0 && <p className="text-[10px] text-rose-500 mt-1">Required</p>}
         </div>
 
-        {/* Websites */}
+        {/* Websites — from backend */}
         <div>
-          <label className={labelCls}>Website Names <span className="text-rose-500 normal-case tracking-normal">*</span></label>
+          <label className={labelCls}>
+            Website Names <span className="text-rose-500 normal-case tracking-normal">*</span>
+          </label>
           <MultiSelectDropdown
             values={form.websites}
             onChange={set('websites')}
             options={websiteNames}
-            placeholder="Select Website Names"
+            itemName="website"
+            placeholder={
+              websitesLoading
+                ? 'Loading websites...'
+                : websiteNames.length === 0
+                  ? 'No websites available'
+                  : 'Select Website Names'
+            }
+            disabled={websitesLoading}
             searchable
             error={submitted && form.websites.length === 0}
           />
-          {submitted && form.websites.length === 0 && <p className="text-[10px] text-rose-500 mt-1">Required</p>}
+          {submitted && form.websites.length === 0 && (
+            <p className="text-[10px] text-rose-500 mt-1">Required</p>
+          )}
         </div>
 
         {/* Mode */}
@@ -869,11 +1112,8 @@ function AddForm({ branches, onAdd }) {
 
       <div className="flex items-center justify-end gap-3">
         <GlassButton
-          onClick={() => {
-            setForm({ branch: '', devices: [], websites: [], mode: '' })
-            setSubmitted(false)
-            setFetchedDevices([])
-          }}
+          onClick={handleReset}
+          disabled={busy || isTracking}
           variant="default"
           className="px-4 py-2"
         >
@@ -882,18 +1122,32 @@ function AddForm({ branches, onAdd }) {
 
         <GlassButton
           onClick={handleSubmit}
+          disabled={busy || isTracking}
           variant={success ? 'success' : 'primary'}
           className="px-5 py-2 font-semibold"
         >
-          {success ? <><Check size={13} /> Saved!</> : <><Plus size={13} /> Submit</>}
+          {success
+            ? <><Check size={13} /> Saved!</>
+            : <><Plus size={13} /> {busy || isTracking ? 'Processing…' : 'Submit'}</>}
         </GlassButton>
       </div>
     </GlassCard>
+
+    {isTracking && (
+      <div ref={trackerRef} className="mb-5 scroll-mt-5">
+        <PolicyStatusTracker
+          title="Website Policy"
+          eventIds={trackedEventIds}
+          onClose={handleTrackerClose}
+        />
+      </div>
+    )}
+    </>
   )
 }
 
 /* ─────────────────────────────────────────────────────────────
-   POLICY TABLE
+   POLICY TABLE (UPDATED FOR DYNAMIC DATA)
 ───────────────────────────────────────────────────────────── */
 function PolicyTable({ policies, onDelete }) {
   const { isDark } = useTheme()
@@ -903,8 +1157,11 @@ function PolicyTable({ policies, onDelete }) {
   const filtered = policies.filter(p => {
     const q = search.toLowerCase()
     return (
-      (!q || p.branch.toLowerCase().includes(q) || p.device.toLowerCase().includes(q)) &&
-      (!filterMode || p.mode === filterMode)
+      (!q || 
+        String(p.branch || p.branchName || '').toLowerCase().includes(q) || 
+        String(p.device || p.ipAddress || p.hostName || '').toLowerCase().includes(q)
+      ) &&
+      (!filterMode || p.mode === filterMode || p.modeOfAccess === filterMode)
     )
   })
 
@@ -966,7 +1223,7 @@ function PolicyTable({ policies, onDelete }) {
 
       {filtered.length === 0 ? (
         <div className={`py-16 text-center text-[13px] ${isDark ? 'text-slate-600' : 'text-slate-400'}`}>
-          No USB policies found.
+          No Website policies found.
         </div>
       ) : (
         <div className="overflow-y-auto" style={{ maxHeight: '290px' }}>
@@ -977,28 +1234,26 @@ function PolicyTable({ policies, onDelete }) {
               <tr>
                 <th className={thCls}>#</th>
                 <th className={thCls}>Branch</th>
-                <th className={thCls}>Device</th>
-                <th className={thCls}>Website Names</th>
+                <th className={thCls}>IP Address</th>
+                <th className={thCls}>Website Name</th>
                 <th className={thCls}>Mode</th>
-                <th className={thCls}>Added On</th>
                 <th className={`${thCls} text-right`}>Action</th>
               </tr>
             </thead>
             <tbody>
               {filtered.map((p, i) => (
-                <tr key={p.id}
-                    className={`border-b last:border-b-0 transition-colors duration-150
+                <tr key={p.id || p.srNo || i}
+                  className={`border-b last:border-b-0 transition-colors duration-150
                                 ${isDark ? 'border-white/[0.04] hover:bg-[#2e2e2e]'
-                                         : 'border-slate-50 hover:bg-slate-50/60'}`}>
+                      : 'border-slate-50 hover:bg-slate-50/60'}`}>
                   <td className={`${tdCls} text-[11px] ${isDark ? 'text-slate-600' : 'text-slate-400'}`}>{i + 1}</td>
-                  <td className={tdCls}>{p.branch}</td>
-                  <td className={tdCls}>{p.device}</td>
-                  <td className={tdCls}>{Array.isArray(p.websites) ? p.websites.join(', ') : p.websites}</td>
-                  <td className={tdCls}><Badge mode={p.mode} /></td>
-                  <td className={tdCls}>{p.addedOn}</td>
+                  <td className={tdCls}>{p.branchName || p.branch || 'NA'}</td>
+                  <td className={tdCls}>{p.ipAddress || p.device || 'NA'}</td>
+                  <td className={tdCls}>{p.siteName || p.websites || 'NA'}</td>
+                  <td className={tdCls}><Badge mode={p.modeOfAccess || p.mode} /></td>
                   <td className={`${tdCls} text-right`}>
                     <button
-                      onClick={() => onDelete(p.id)}
+                      onClick={() => onDelete(p.id || p.srNo)}
                       className="w-7 h-7 rounded-lg flex items-center justify-center ml-auto
                                  text-slate-400 hover:text-rose-500 hover:bg-rose-500/10
                                  transition-all duration-150"
@@ -1021,9 +1276,10 @@ function PolicyTable({ policies, onDelete }) {
 ───────────────────────────────────────────────────────────── */
 function TabBar({ active, onChange }) {
   const { isDark } = useTheme()
+
   const tabs = [
+    { id: 'addwebsite', label: 'Add Website', icon: Plus },
     { id: 'add', label: 'Website Blacklist', icon: Plus },
-    { id: 'addgrp', label: 'Website Group Blacklist', icon: Plus },
     { id: 'view', label: 'View Policies', icon: Eye },
   ]
 
@@ -1064,10 +1320,12 @@ function TabBar({ active, onChange }) {
 ───────────────────────────────────────────────────────────── */
 export default function WebsiteProtection() {
   const { isDark } = useTheme()
-  const [tab, setTab] = useState('add')
-  const [policies, setPolicies] = useState(DUMMY_POLICIES)
+  const [tab, setTab] = useState('addwebsite')
+  const [policies, setPolicies] = useState([])
   const [branches, setBranches] = useState([])
+  const [loading, setLoading] = useState(false)
 
+  // Load branches
   useEffect(() => {
     const loadBranches = async () => {
       try {
@@ -1081,19 +1339,46 @@ export default function WebsiteProtection() {
     loadBranches()
   }, [])
 
-  const handleAdd = ({ branchName, devices, websites, mode }) => {
-    setPolicies(prev => [...prev, {
-      id: Date.now(),
-      branch: branchName,
-      device: Array.isArray(devices) ? devices.join(', ') : devices,
-      websites: Array.isArray(websites) ? websites.join(', ') : websites,
-      deviceType: 'USB',
-      mode,
-      addedOn: new Date().toISOString().slice(0, 10),
-    }])
+  // Load Policies (Dynamic)
+  const fetchPolicies = async () => {
+    try {
+      setLoading(true)
+      const response = await dashboardService.getWebsiteViewPolicies(); 
+      
+      // Because dashboardService uses `const { data } = await axios.get(...); return data;`
+      // `response` here is the entire API wrapper from Spring Boot (e.g. { success: true, data: [...] })
+      // So we need to access `response.data` to get the actual array.
+      
+      let actualArray = [];
+      if (Array.isArray(response)) {
+        actualArray = response; // If backend returned the array directly
+      } else if (response && Array.isArray(response.data)) {
+        actualArray = response.data; // If backend returned { success: true, data: [...] }
+      }
+
+      setPolicies(actualArray);
+    } catch (err) {
+      console.error('Error fetching policies:', err)
+      setPolicies([])
+    } finally {
+      setLoading(false)
+    }
   }
 
-  const handleDelete = id => setPolicies(prev => prev.filter(p => p.id !== id))
+  // Re-fetch when switching to the "view" tab
+  useEffect(() => {
+    if (tab === 'view') {
+      fetchPolicies()
+    }
+  }, [tab])
+
+  const handleAdd = () => {
+    if (tab === 'view') fetchPolicies()
+  }
+
+  const handleDelete = async (id) => {
+    setPolicies(prev => prev.filter(p => (p.id || p.srNo) !== id))
+  }
 
   return (
     <div className="w-full">
@@ -1125,6 +1410,7 @@ export default function WebsiteProtection() {
             </div>
           </div>
 
+<<<<<<< HEAD
           <div className="hidden sm:flex items-center gap-2">
             <GlassButton variant="chip_allow" className="px-3 py-1.5 text-[11px] font-semibold cursor-default">
               {policies.filter(p => p.mode === 'Allow').length} Allowed
@@ -1133,14 +1419,30 @@ export default function WebsiteProtection() {
               {policies.filter(p => p.mode === 'Prevent').length} Prevented
             </GlassButton>
           </div>
+=======
+        <div className="hidden sm:flex items-center gap-2">
+          <GlassButton variant="chip_allow" className="px-3 py-1.5 text-[11px] font-semibold cursor-default">
+            {policies.filter(p => p.mode === 'Allow' || p.modeOfAccess === 'Allow').length} Allowed
+          </GlassButton>
+          <GlassButton variant="chip_prevent" className="px-3 py-1.5 text-[11px] font-semibold cursor-default">
+            {policies.filter(p => p.mode === 'Prevent' || p.modeOfAccess === 'Prevent').length} Prevented
+          </GlassButton>
+>>>>>>> 1903d2d42114ae12b43ed7652c63e7245560b5eb
         </div>
       </GlassCard>
 
       <TabBar active={tab} onChange={setTab} />
-
+      {tab === 'addwebsite' && <AddWebsite />}
       {tab === 'add' && <AddForm branches={branches} onAdd={p => { handleAdd(p); setTab('view') }} />}
-      {tab === 'addgrp' && <AddForm branches={branches} onAdd={p => { handleAdd(p); setTab('view') }} />}
-      {tab === 'view' && <PolicyTable policies={policies} onDelete={handleDelete} />}
+      {tab === 'view' && (
+        loading ? (
+          <GlassCard className="flex h-[300px] items-center justify-center">
+             <Loader2 className="animate-spin text-[#7094ff]" size={24} />
+          </GlassCard>
+        ) : (
+          <PolicyTable policies={policies} onDelete={handleDelete} />
+        )
+      )}
     </div>
   )
 }

@@ -11,11 +11,12 @@ export const API_ENDPOINTS = {
     REFRESH: "/user/refresh", // update if your backend has a refresh route
     ME: "/user/me", // update if your backend has a /me route
   APPLICATIONUSERS: "/auth/GetApplicationUser",
+  UPDATE_USER_SCOPE: "/auth/UpdateScope",
   },
 
   DASHBOARD: {
     ENDPOINT_STATUS: "/DeviceManager/agentStatusCounts",
-  EVENT_WISE_MODAL_DATA: '/NetworkDLP/EventWiseModalData',
+    EVENT_WISE_MODAL_DATA: '/NetworkDLP/EventWiseModalData',
     INCIDENT_SUMMARY: "/NetworkDLP/eventWiseCount",
     ORGANIZATION_INCIDENT: "/Dashboard/organizationIncident",
     FILE_TYPE_INCIDENT: "/NetworkDLP/extensionCounts",
@@ -28,6 +29,7 @@ export const API_ENDPOINTS = {
     INCIDENT_BY_CHANNEL:"/incidents/by-channel",
     MAIL_INCIDENT:"/email-monitoring/emailwisecount",
     ORGANIZATION_INCIDENT:"/NetworkDLP/timeSlotHostCounts",
+     ORGANISATION_INCIDENT: "/NetworkDLP/Incident",
     LATEST_INCIDENT:"/NetworkDLP/latest-incidents",
     PREVENTED_APPLICATION:"/ApplicationControl/last7daysapplicationinfo-counts",
    INCIDENT_BY_CHANNEL_MODAL:"/DashboardModal/IncidentbyChannelModal",
@@ -38,17 +40,21 @@ export const API_ENDPOINTS = {
    EMAIL_INCIDENT_DATA: "/DashboardModal/EmailModalData",
    
   },
-
-VIEWDEVICE:{
-    VIEW_DEVICE:"/DeviceManager/allDevices",
-    GET_BRANCH:"/UsbProtection/getBranches",
-    GET_DEVICES_ON_BRANCH:"/DeviceManager/DevicesByBranch",
-    GET_MODEACESS:"/UsbProtection/modeAccessCount",
-    GET_DEVICEDETAIL:"/UsbProtection/deviceDetails",
-    GET_DEVICENAME:"/UsbProtection/devices",
-    GET_LIVE_POLICY_STATUS:"/DeviceManager/livePolicyStatus"
+DeviceActivePollicy: {
+  DEVICE_ACTIVE_POLICY: "/Devicepolicy/DeviceActivePolicy",
 },
 
+VIEWDEVICE: {
+    VIEW_DEVICE:              "/DeviceManager/allDevices",
+    GET_BRANCH:               "/UsbProtection/getBranches",
+    GET_DEVICES_ON_BRANCH:    "/DeviceManager/DevicesByBranch",
+    GET_MODEACESS:            "/UsbProtection/modeAccessCount",
+    GET_DEVICEDETAIL:         "/UsbProtection/deviceDetails",
+    GET_DEVICENAME:           "/UsbProtection/devices",
+    GET_LIVE_POLICY_STATUS:   "/DeviceManager/livePolicyStatus",
+    IP_ADDRESSES_BY_BRANCH_AND_OS: "/DeviceManager/ipAddressesByBranchAndOs",
+    CHANGE_DEVICE_BRANCH:"/DeviceManager/ChangeDeviceBranch"
+},
 PRINTER_CONTROL:{
   ALL_PRINTER_POLICIES:"/PrinterDLP/getAllPrinterPolicy",
   ADD_PRINTER_POLICY:"/PrinterDLP/addPrinterPolicy"
@@ -57,6 +63,8 @@ PRINTER_CONTROL:{
 
 APPLICATION_CONTROL:{
   SET_MODE:"/ApplicationControl/SetApplicationMode",
+  WHITELIST_APPLICATION:"/ApplicationControl/addToWhitelist",
+  BLACKLIST_APPLICATION:"/ApplicationControl/addToBlacklist",
   APPLICATION_CONTROLDATA:"/ApplicationControl/getmodeall",
   VIEW_APPLICATION_COUNT: "/ApplicationControl/GetHostWiseApplicationCount",
   VIEW_APPLICATION_DETAILS:"/ApplicationControl/GetHostWiseApplicationDetail",
@@ -72,6 +80,7 @@ APPLICATION_CONTROL:{
 USB_Policy: {
   USB_Policy: "/UsbProtection/getUsbPolicies",
   ADD_USB_POLICY:"/UsbProtection/addUsbPolicy",
+  ADD_USB_ENCRYPTION_POLICY:"/UsbProtection/addUsbEncryptionPolicy"
 },
 
 Drive_Control: {
@@ -79,13 +88,38 @@ Drive_Control: {
   ADD_DRIVE_POLICY:"/DrivePolicy/addDrivePolicy"
 },
 
+DeviceActivePollicy: {
+  DEVICE_ACTIVE_POLICY: "/Devicepolicy/DeviceActivePolicy",
+},
 
+
+  ASSET_INVENTORY: {
+    HARDWARE_DETAILS: "/AssetInventory/GetHardwareDetails",
+    OS_INFO: "/AssetInventory/AssetOS",
+    DRIVE_DETAILS: "/AssetInventory/GetDriveDetailinfo",
+    CPU_RAM_DETAILS: "/AssetInventory/GetCpuRamDetails",
+  },
+
+SELF_PROTECTION:{
+  ADD_SELF_PROTECTION_POLICY:"/SelfProtection/addSelfProtectionPolicy",
+  GET_SELF_PROTECTION_POLICY:"/SelfProtection/GetSelfProtectionPolicy"
+},
+
+WEBSITE_CONTROL:{
+  SAVE_WEBSITE:"/WebsiteControl/SaveWebsite",
+  ALL_WEBSITES: '/WebsiteControl/AllWebsites',
+  ADD_WEBSITE_POLICY:"/WebsiteControl/AddWebsitePolicy",
+  VIEW_POLICIES: "/WebsiteControl/WebsiteViewPolicies",
+  // GET_SELF_PROTECTION_POLICY:"/SelfProtection/GetSelfProtectionPolicy"
+},
 
 NETWORK_POLICY: {
   GETNETWORKPOLICY: "/NetworkDLP/GetDistinctPolicy",
   GETPOLICYBYNAME: "/NetworkDLP/GetPolicy", 
   GETACTIVEDISTINCTPOLICY:"/NetworkDLP/GetActiveDistinctPolicy",
   SAVE_NEWTORK_POLICY:"/NetworkDLP/SaveNewtorkPolicy",
+  APPLY_NETWORK_POLICY:"/NetworkDLP/applyNetworkPolicy",
+  DELETE_NETWORK_POLICY:"/NetworkDLP/DeleteNetworkPolicy",
   GETACTIVE_DISTINCTPOLICY_MODAL:"/NetworkDLP/GetActiveDistinctPolicyModal"
 },
 
@@ -102,9 +136,6 @@ DATA_CLASSIFICATION: {
    EXTENSION_COUNTS: "/DataClassification/ExtensionCounts",
      FILES_BY_EXTENSION: "/DataClassification/files-by-extension",
 },
-
-
-
 
   DEVICES: {
     LIST: "/devices",

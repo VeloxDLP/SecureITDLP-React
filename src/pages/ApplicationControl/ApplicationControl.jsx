@@ -290,7 +290,7 @@ function MultiSelectDropdown({
           }`}
         >
           {values.length > 0
-            ? `${values.length} device${values.length !== 1 ? 's' : ''} selected`
+            ? `${values.length} Device${values.length !== 1 ? 's' : ''} selected`
             : placeholder}
         </span>
 
@@ -568,8 +568,8 @@ function AddForm({ branches, onAdd }) {
   });
 
   const modeOptions = [
-    { value: 'Learning', label: 'Learning' },
-    { value: 'Protection', label: 'Protection' },
+    { value: 'learning', label: 'learning' },
+    { value: 'protection', label: 'protection' },
   ];
 
   const isValid = form.branch && form.device.length > 0 && form.mode;

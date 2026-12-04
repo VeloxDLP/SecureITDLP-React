@@ -44,7 +44,7 @@ const CreateNetworkPolicy = () => {
   const [regularExpressions, setRegularExpressions] = useState([]);
   const [keywords, setKeywords] = useState([]);
   const [keyword, setKeyword] = useState("");
-  const [mode, setMode] = useState("Content Based");
+  const [mode, setMode] = useState("Content");
   const [selectedSeverityLevel, setSelectedSeverityLevel] = useState(""); 
   const [submitting, setSubmitting] = useState(false);
   const [attemptedSteps, setAttemptedSteps] = useState([]); // steps where Next/Create was pressed
@@ -64,10 +64,11 @@ const CreateNetworkPolicy = () => {
     { name: "Jpeg", description: "Compressed photo image", icon: Image },
     { name: "Txt", description: "Plain text file", icon: FileText },
     { name: "Docx", description: "Word document", icon: File },
+      { name: "Jpg", description: "Compressed photo image", icon: Image },
     { name: "Doc", description: "Legacy Word document", icon: File },
     { name: "Pdf", description: "Portable document format", icon: File },
     { name: "Csv", description: "Comma separated values", icon: FileCode },
-    { name: "Excel", description: " Worksheet cell data", icon: FileSpreadsheet },
+    { name: "Xlsx ", description: " spreadsheet workbook format ", icon: FileSpreadsheet },
     { name: "Zip", description: "Compressed archive", icon: FileArchive },
     { name: "7z", description: " A Highly Compressed", icon: FileArchive },
     { name: "RAR", description: " To Bundle Multiple Files ", icon: FileArchive },
@@ -80,13 +81,20 @@ const CreateNetworkPolicy = () => {
     { name: "Safari", description: "Apple Safari web browser", icon: <Globe size={20} /> },
     { name: "Iexplore", description: "Microsoft Internet Explorer web browser", icon: <Globe size={20} /> },
     { name: "Brave", description: "Brave privacy-focused web browser", icon: <Shield size={20} /> },
-    { name: "Vivaldi", description: "Vivaldi customizable web browser", icon: <Globe size={20} /> },
+    { name: "Ms-Teams", description: "ms-teams.exe customizable web browser", icon: <Globe size={20} /> },
     { name: "Edge", description: "Microsoft Edge web browser", icon: <Globe size={20} /> },
     { name: "Opera", description: "Opera web browser", icon: <Globe size={20} /> },
     { name: "WinSCP", description: "Secure file transfer application", icon: <Share2 size={20} /> },
     { name: "Coreftp", description: "FTP and SFTP file transfer client", icon: <Upload size={20} /> },
     { name: "Cyberduck", description: "File transfer and cloud storage client", icon: <FolderOpen size={20} /> },
     { name: "FileZilla", description: "FTP and SFTP file transfer client", icon: <Share2 size={20} /> },
+    { name: "AnyDesk", description: "AnyDesk.exe file transfer client", icon: <Share2 size={20} /> },
+    { name: "Msrdc", description: "msrdc.exe file transfer client", icon: <Share2 size={20} /> },
+    { name: "mstsc", description: "mstsc.exe file transfer client", icon: <Share2 size={20} /> },
+    { name: "UltraViewer", description: "UltraViewer.exe file transfer client", icon: <Share2 size={20} /> },
+    { name: "TeamViewer", description: "TeamViewer.exe file transfer client", icon: <Share2 size={20} /> },
+    { name: "Webex", description: "cloud-based collaboration ", icon: <Upload size={20} /> },
+    { name: "ChromeRemoteDesktop", description: "Chrome Remote Desktop", icon: <Upload size={20} /> },
   ];
 
   const channelControls = [
@@ -178,7 +186,7 @@ const CreateNetworkPolicy = () => {
 
 
   const buildPolicyPayload = () => {
-    const isContentBased = mode === "Content Based";
+    const isContentBased = mode === "Content";
 
     return {
       policyName: policyName.trim(),
@@ -192,8 +200,8 @@ const CreateNetworkPolicy = () => {
       //   regularExpressions: isContentBased ? regularExpressions : [],
       // },
       mode: mode,
-      keywords: keywords,
-      regex: regularExpressions,
+      keywords: isContentBased ? keywords : [],
+      regex: isContentBased ? regularExpressions : [],
       channels: selectedChannels,
       severity: selectedSeverityLevel,
     };
@@ -284,7 +292,7 @@ const CreateNetworkPolicy = () => {
       case 0: return policyName.trim() !== "";
       case 1: return selectedFileTypes.length > 0;
       case 2: return selectedApplications.length > 0;
-      case 3: return mode === "Block Based" || keywords.length > 0 || regularExpressions.length > 0;
+      case 3: return mode === "Block" || keywords.length > 0 || regularExpressions.length > 0;
       case 4: return selectedChannels.length > 0;
       case 5: return selectedSeverityLevel !== "";
       default: return true;
@@ -484,7 +492,7 @@ const CreateNetworkPolicy = () => {
         );
 
       case 3:
-        const isBlockMode = mode === "Block Based";
+        const isBlockMode = mode === "Block";
         return (
           <div className="space-y-6">
             {/* Mode Toggle */}
@@ -495,9 +503,9 @@ const CreateNetworkPolicy = () => {
               <div className="flex items-center gap-3">
                 <button
                   type="button"
-                  onClick={() => setMode("Content Based")}
+                  onClick={() => setMode("Content")}
                   className={`px-6 py-2.5 rounded-lg text-sm font-medium border transition-all duration-200 ${
-                    mode === "Content Based"
+                    mode === "Content"
                       ? "bg-[#5A7BFF] text-white border-[#5A7BFF] shadow-lg shadow-blue-500/30"
                       : "bg-white text-slate-700 border-slate-300 hover:bg-slate-50 dark:bg-[#0f172a] dark:text-gray-300 dark:border-[#334155] dark:hover:bg-[#1e293b]"
                   }`}
@@ -506,9 +514,9 @@ const CreateNetworkPolicy = () => {
                 </button>
                 <button
                   type="button"
-                  onClick={() => setMode("Block Based")}
+                  onClick={() => setMode("Block")}
                   className={`px-6 py-2.5 rounded-lg text-sm font-medium border transition-all duration-200 ${
-                    mode === "Block Based"
+                    mode === "Block"
                       ? "bg-[#5A7BFF] text-white border-[#5A7BFF] shadow-lg shadow-blue-500/30"
                       : "bg-white text-slate-700 border-slate-300 hover:bg-slate-50 dark:bg-[#0f172a] dark:text-gray-300 dark:border-[#334155] dark:hover:bg-[#1e293b]"
                   }`}
@@ -764,7 +772,7 @@ const CreateNetworkPolicy = () => {
               </SummaryCard>
 
               <SummaryCard icon={FileCode} title="Policy Condition">
-                <SummaryRow label="Mode" values={mode ? [mode] : []} tone="orange" emptyText="None" />
+                <SummaryRow label="Mode" values={mode ? [`${mode} Based`] : []} tone="orange" emptyText="None" />
                 <SummaryRow label="Keywords" values={keywords} tone="orange" emptyText="None" />
                 <SummaryRow label="Regular Expressions" values={regularExpressions} tone="orange" emptyText="None" />
               </SummaryCard>
