@@ -21,6 +21,13 @@ const NAV = [
     roles: ['admin', 'superadmin']
     // no scope = everyone with role can see it
   },
+  {
+    label: 'OSDashboards',
+    icon: LayoutDashboard,
+    path: '/OSDashboard',
+    roles: ['admin', 'superadmin']
+    // no scope = everyone with role can see it
+  },
 
   {
     label: 'Application Control',
@@ -52,6 +59,18 @@ const NAV = [
     ],
   },
 
+ {
+    label: 'Devicee',
+    icon: AppWindow,
+    scope: '/app-control',
+    children: [
+      {
+        label: ' Manage Mode',
+        icon: AppWindow,
+        path: '/Devicepolicy',
+      },]},
+
+
   {
     label: 'USB Protection',
     icon: Usb,
@@ -59,6 +78,7 @@ const NAV = [
     scope: '/usb',
   },
 
+  
   {
     label: 'Website Control',
     icon: Globe,

@@ -1693,58 +1693,61 @@ export default function DriveControl() {
     <div className="w-full">
       <br />
 
-      <div className="flex items-start justify-between mb-7">
-        <div className="flex items-center gap-3">
-          <div
-            className="w-10 h-10 rounded-2xl flex items-center justify-center"
-            style={{
-              background: 'rgba(112,148,255,0.15)',
-              border: '1px solid rgba(112,148,255,0.25)',
-              backdropFilter: 'blur(12px)',
-              WebkitBackdropFilter: 'blur(12px)',
-            }}
-          >
-            <Printer size={18} className="text-[#7094ff]" />
+      {/* Page header — now wrapped in a GlassCard "box" */}
+      <GlassCard className="px-6 py-4 mb-6">
+        <div className="flex items-start justify-between">
+          <div className="flex items-center gap-3">
+            <div
+              className="w-10 h-10 rounded-2xl flex items-center justify-center"
+              style={{
+                background: 'rgba(112,148,255,0.15)',
+                border: '1px solid rgba(112,148,255,0.25)',
+                backdropFilter: 'blur(12px)',
+                WebkitBackdropFilter: 'blur(12px)',
+              }}
+            >
+              <Printer size={18} className="text-[#7094ff]" />
+            </div>
+
+            <div>
+              <h2
+                className={`
+                  font-display font-bold text-lg leading-tight
+                  ${isDark ? 'text-slate-100' : 'text-slate-800'}
+                `}
+              >
+                Drive Control
+              </h2>
+
+              <p
+                className={`
+                  text-[11px] mt-0.5
+                  ${isDark ? 'text-slate-500' : 'text-slate-400'}
+                `}
+              >
+                Manage drive access policies across endpoints
+              </p>
+            </div>
           </div>
 
-          <div>
-            <h2
-              className={`
-                font-display font-bold text-lg leading-tight
-                ${isDark ? 'text-slate-100' : 'text-slate-800'}
-              `}
+          <div className="hidden sm:flex items-center gap-2">
+            <GlassButton
+              variant="chip_allow"
+              className="px-3 py-1.5 text-[11px] font-semibold cursor-default"
             >
-              Drive Control
-            </h2>
+              {policies.length} Policies
+            </GlassButton>
 
-            <p
-              className={`
-                text-[11px] mt-0.5
-                ${isDark ? 'text-slate-500' : 'text-slate-400'}
-              `}
+            <GlassButton
+              variant="chip_prevent"
+              className="px-3 py-1.5 text-[11px] font-semibold cursor-default"
             >
-              Manage drive access policies across endpoints
-            </p>
+              {policies.filter((p) => p.drivePath || p.drivepath || p.path).length}{' '}
+              Active
+            </GlassButton>
           </div>
         </div>
-
-        <div className="hidden sm:flex items-center gap-2">
-          <GlassButton
-            variant="chip_allow"
-            className="px-3 py-1.5 text-[11px] font-semibold cursor-default"
-          >
-            {policies.length} Policies
-          </GlassButton>
-
-          <GlassButton
-            variant="chip_prevent"
-            className="px-3 py-1.5 text-[11px] font-semibold cursor-default"
-          >
-            {policies.filter((p) => p.drivePath || p.drivepath || p.path).length}{' '}
-            Active
-          </GlassButton>
-        </div>
-      </div>
+      </GlassCard>
 
       {error && (
         <div

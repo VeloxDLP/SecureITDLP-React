@@ -26,6 +26,8 @@ import DriveDetail from './pages/ViewDevice/DeviceDetail.jsx'
 import ManageBlacklisted from './pages/ApplicationControl/ManageBlacklisted.jsx'
 import ManageWhitelisted from './pages/ApplicationControl/ManageWhitelisted.jsx'
 import SecurityRing from './pages/SecurityRing.jsx'
+import OSDashboard from './pages/OSDashboard/OSDashboard.jsx'
+import Devicepolicy from './pages/Device/Devicepolicy.jsx'
 
 // import ViewApplication from "./pages/ViewApplication/ViewApplication.jsx";
 // import DriveControl from './pages/DriveControl.jsx'
@@ -89,9 +91,10 @@ function AppRoutes() {
          <Route path="Reports"         element={<Reports></Reports>}/>
             <Route path="Setting" element={<Setting></Setting>} />
             <Route path="SecurityRing" element={<SecurityRing></SecurityRing>} />
+            <Route path="OSDashboard" element={<OSDashboard> </OSDashboard>} />
 
         <Route path="remediation" element={<PlaceholderPage title="File Remediation" />} />
-
+         <Route path="Devicepolicy" element={<Devicepolicy></Devicepolicy>}/>
         <Route path="rollback" element={<PlaceholderPage title="Policy Roll Back" />} />
         <Route path="*" element={<Navigate to="/dashboard" replace />} />
       </Route>
