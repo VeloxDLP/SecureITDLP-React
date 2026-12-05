@@ -32,13 +32,6 @@ const NAV = [
     roles: ['admin', 'superadmin']
     // no scope = everyone with role can see it
   },
-  {
-    label: 'OSDashboards',
-    icon: LayoutDashboard,
-    path: '/OSDashboard',
-    roles: ['admin', 'superadmin']
-    // no scope = everyone with role can see it
-  },
 
   {
     label: 'View Devices',
@@ -48,6 +41,12 @@ const NAV = [
     scope: '/devices',
   },
   
+  {
+    label: 'OS Dashboard',
+    icon: Network,
+    path: '/OSDashboard',
+    scope: '/OSDashboard',
+  },
 
   {
     label: 'Application Control',
