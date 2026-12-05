@@ -1409,17 +1409,7 @@ export default function WebsiteProtection() {
               </p>
             </div>
           </div>
-
-<<<<<<< HEAD
-          <div className="hidden sm:flex items-center gap-2">
-            <GlassButton variant="chip_allow" className="px-3 py-1.5 text-[11px] font-semibold cursor-default">
-              {policies.filter(p => p.mode === 'Allow').length} Allowed
-            </GlassButton>
-            <GlassButton variant="chip_prevent" className="px-3 py-1.5 text-[11px] font-semibold cursor-default">
-              {policies.filter(p => p.mode === 'Prevent').length} Prevented
-            </GlassButton>
-          </div>
-=======
+</div>
         <div className="hidden sm:flex items-center gap-2">
           <GlassButton variant="chip_allow" className="px-3 py-1.5 text-[11px] font-semibold cursor-default">
             {policies.filter(p => p.mode === 'Allow' || p.modeOfAccess === 'Allow').length} Allowed
@@ -1427,7 +1417,6 @@ export default function WebsiteProtection() {
           <GlassButton variant="chip_prevent" className="px-3 py-1.5 text-[11px] font-semibold cursor-default">
             {policies.filter(p => p.mode === 'Prevent' || p.modeOfAccess === 'Prevent').length} Prevented
           </GlassButton>
->>>>>>> 1903d2d42114ae12b43ed7652c63e7245560b5eb
         </div>
       </GlassCard>
 

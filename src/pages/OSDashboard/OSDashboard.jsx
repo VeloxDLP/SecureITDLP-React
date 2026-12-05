@@ -1,16 +1,3 @@
-<<<<<<< HEAD
-import React from 'react'
-
-function OSDashboard() {
-  return (
-    <div>
-      OS Dashboard
-    </div>
-  )
-}
-
-export default OSDashboard
-=======
 
 import React, { useState, useEffect, useRef } from "react";
 import {
@@ -1043,4 +1030,4 @@ export default function OSDashboard({ onUpdateDeviceBranch }) {
     </div>
   );
 }
->>>>>>> 1903d2d42114ae12b43ed7652c63e7245560b5eb
+

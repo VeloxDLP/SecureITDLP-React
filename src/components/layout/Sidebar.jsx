@@ -94,11 +94,6 @@ const NAV = [
  label: 'USB Control',
     icon: Usb,
     scope: '/usb',
-<<<<<<< HEAD
-  },
-
-  
-=======
     children: [
       {
         label: 'USB Protection',
@@ -112,7 +107,6 @@ const NAV = [
       },
     ],
 } ,
->>>>>>> 1903d2d42114ae12b43ed7652c63e7245560b5eb
   {
     label: 'Website Control',
     icon: Globe,
