@@ -41,6 +41,12 @@ const NAV = [
     scope: '/devices',
   },
   
+  {
+    label: 'OS Dashboard',
+    icon: Network,
+    path: '/OSDashboard',
+    scope: '/OSDashboard',
+  },
 
   {
     label: 'Application Control',
@@ -69,6 +75,18 @@ const NAV = [
       },
     ],
   },
+
+//  {
+//     label: 'Devicee',
+//     icon: AppWindow,
+//     scope: '/MacDashboard',
+//     children: [
+//       {
+//         label: 'Mac Dashb',
+//         icon: AppWindow,
+//         path: '/Devicepolicy',
+//       },]},
+
 
   {
     
