@@ -1,3 +1,4 @@
+
 import React, { useEffect, useMemo, useState } from "react";
 import {
   PieChart,
@@ -6,11 +7,12 @@ import {
   ResponsiveContainer,
   Tooltip,
 } from "recharts";
-import { Search, X, ChevronLeft, ChevronRight } from "lucide-react";
+import { X, ChevronLeft, ChevronRight } from "lucide-react";
 import { dashboardService } from "../../services/dashboardService";
 import { useTheme } from "../../context/ThemeContext";
+import ViewDeviceToolbar from "../../pages/ViewDevice/ViewDeviceToolbar";
 
-// Column configuration – all columns to display in the modal table
+// Column configuration
 const incidentColumns = [
   { accessor: "ipAddress", header: "IP ADDRESS" },
   { accessor: "action", header: "ACTION" },
@@ -20,18 +22,12 @@ const incidentColumns = [
   { accessor: "destinationPath", header: "DESTINATION PATH" },
 ];
 
-// ============================================================
-// CUSTOM TOOLTIP – matches the "Email 23 Incidents" style
-// ============================================================
+// Custom Tooltip
 const CustomPieTooltip = ({ active, payload, isDark }) => {
   if (active && payload && payload.length) {
-    // Get the actual segment (skip "remaining")
     const item = payload.find((p) => p.name && p.name !== "remaining");
     if (!item) return null;
 
-    // Find the matching data item to get the count
-    // The payload doesn't have count directly, we need to find it from the outer data
-    // But we can access the count from the payload's payload object if we pass it
     const count = item.payload?.count ?? item.value;
 
     return (
@@ -56,12 +52,9 @@ const CustomPieTooltip = ({ active, payload, isDark }) => {
 
 export default function FileUploadRadialChart({ data = [] }) {
   const { isDark } = useTheme();
-  // Unfilled part of each ring: dark track in dark theme, light gray in light theme
   const trackColor = isDark ? "#23232c" : "#e2e8f0";
 
-  // ====================================================
-  // MODAL TRANSITION STATES
-  // ====================================================
+  // Modal states
   const [isOpen, setIsOpen] = useState(false);
   const [isMounted, setIsMounted] = useState(false);
   const [isClosing, setIsClosing] = useState(false);
@@ -75,9 +68,7 @@ export default function FileUploadRadialChart({ data = [] }) {
   const [loading, setLoading] = useState(false);
   const [apiError, setApiError] = useState(null);
 
-  // ====================================================
-  // LOCK BODY SCROLL
-  // ====================================================
+  // Lock body scroll
   useEffect(() => {
     if (isOpen) {
       document.body.style.overflow = "hidden";
@@ -88,6 +79,7 @@ export default function FileUploadRadialChart({ data = [] }) {
       document.body.style.position = "";
       document.body.style.width = "";
     }
+
     return () => {
       document.body.style.overflow = "";
       document.body.style.position = "";
@@ -95,9 +87,7 @@ export default function FileUploadRadialChart({ data = [] }) {
     };
   }, [isOpen]);
 
-  // ====================================================
-  // GET TODAY'S DATE
-  // ====================================================
+  // Today's date
   const getTodayDate = () => {
     const today = new Date();
     const year = today.getFullYear();
@@ -106,9 +96,7 @@ export default function FileUploadRadialChart({ data = [] }) {
     return `${year}-${month}-${day}`;
   };
 
-  // ====================================================
-  // OPEN MODAL + FETCH DATA
-  // ====================================================
+  // Open modal and fetch data
   const openModal = async (category) => {
     setSelectedCategory(category);
     setSearch("");
@@ -125,6 +113,7 @@ export default function FileUploadRadialChart({ data = [] }) {
 
     try {
       const response = await dashboardService.getFileUploadModal(requestData);
+
       if (Array.isArray(response?.data)) {
         setModalData(response.data);
       } else if (Array.isArray(response)) {
@@ -142,9 +131,7 @@ export default function FileUploadRadialChart({ data = [] }) {
     }
   };
 
-  // ====================================================
-  // CLOSE MODAL
-  // ====================================================
+  // Close modal
   const closeModal = () => {
     if (!isOpen) return;
     setIsClosing(true);
@@ -163,62 +150,88 @@ export default function FileUploadRadialChart({ data = [] }) {
     }
   };
 
-  // ====================================================
-  // CHART DATA
-  // ====================================================
+  // Chart data
   const today = new Date();
   const day = today.getDate();
   const month = today.toLocaleString("default", { month: "short" });
 
-  // Prepare pie data with names and counts for tooltip
   const outerData = [
-    { 
-      name: data[0]?.name || "FTP", 
+    {
+      name: data[0]?.name || "FTP",
       value: data[0]?.value || 0,
       count: data[0]?.count || 0,
     },
-    { 
-      name: "remaining", 
+    {
+      name: "remaining",
       value: 100 - (data[0]?.value || 0),
       count: 0,
     },
   ];
+
   const middleData = [
-    { 
-      name: data[1]?.name || "Network", 
+    {
+      name: data[1]?.name || "Network",
       value: data[1]?.value || 0,
       count: data[1]?.count || 0,
     },
-    { 
-      name: "remaining", 
+    {
+      name: "remaining",
       value: 100 - (data[1]?.value || 0),
       count: 0,
     },
   ];
+
   const innerData = [
-    { 
-      name: data[2]?.name || "Web", 
+    {
+      name: data[2]?.name || "Web",
       value: data[2]?.value || 0,
       count: data[2]?.count || 0,
     },
-    { 
-      name: "remaining", 
+    {
+      name: "remaining",
       value: 100 - (data[2]?.value || 0),
       count: 0,
     },
   ];
 
-  // ====================================================
-  // SEARCH & FILTER
-  // ====================================================
+  // Search and filter
   const safeData = Array.isArray(modalData) ? modalData : [];
+
+  const getColumnValue = (row, accessor) => {
+    if (accessor === "ipAddress") {
+      return row.ipAddress ?? row.ipaddress;
+    }
+
+    if (accessor === "applicationName") {
+      return row.applicationName ?? row.application_name;
+    }
+
+    if (accessor === "fileDetails") {
+      return (
+        row.fileDetails ??
+        row.file_details ??
+        row.fileName ??
+        row.file_name
+      );
+    }
+
+    if (accessor === "destinationPath") {
+      return row.destinationPath ?? row.destination_path;
+    }
+
+    return row[accessor];
+  };
 
   const filteredRows = useMemo(() => {
     const term = search.trim().toLowerCase();
+
     if (!term) return safeData;
+
     return safeData.filter((row) =>
       incidentColumns.some((col) =>
-        String(row[col.accessor] ?? "").toLowerCase().includes(term)
+        String(getColumnValue(row, col.accessor) ?? "")
+          .toLowerCase()
+          .includes(term)
       )
     );
   }, [safeData, search]);
@@ -227,9 +240,7 @@ export default function FileUploadRadialChart({ data = [] }) {
     setCurrentPage(1);
   }, [filteredRows]);
 
-  // ====================================================
-  // PAGINATION
-  // ====================================================
+  // Pagination
   const totalPages = Math.max(1, Math.ceil(filteredRows.length / pageSize));
   const safePage = Math.min(currentPage, totalPages);
 
@@ -244,18 +255,16 @@ export default function FileUploadRadialChart({ data = [] }) {
     safePage * pageSize
   );
 
-  const startRecord = filteredRows.length === 0 ? 0 : (safePage - 1) * pageSize + 1;
+  const startRecord =
+    filteredRows.length === 0 ? 0 : (safePage - 1) * pageSize + 1;
+
   const endRecord = Math.min(safePage * pageSize, filteredRows.length);
 
-  // ====================================================
-  // RENDER
-  // ====================================================
+  // Render
   return (
     <>
-      {/* Chart + Legend */}
-      <div className="flex flex-col items-center items-center">
-        
-        {/* Chart - Clickable */}
+      {/* Chart and Legend */}
+      <div className="flex flex-col items-center">
         <div
           className="relative flex-shrink-0 cursor-pointer"
           style={{ width: 140, height: 185 }}
@@ -311,7 +320,6 @@ export default function FileUploadRadialChart({ data = [] }) {
                 <Cell key="inner-inactive" fill={trackColor} />
               </Pie>
 
-              {/* Custom Tooltip – shows "Name Incidents" like the image */}
               <Tooltip
                 content={<CustomPieTooltip isDark={isDark} />}
                 cursor={false}
@@ -327,34 +335,7 @@ export default function FileUploadRadialChart({ data = [] }) {
         </div>
 
         {/* Legend */}
-        {/* <div className="flex flex-col gap-2 flex-1">
-          {data.map((item) => (
-            <div
-              key={item.name}
-              className="flex items-center justify-between cursor-pointer rounded-md px-1 -mx-1 transition hover:bg-slate-100 dark:hover:bg-white/[0.05]"
-              onClick={() => openModal(item.name)}
-            >
-              <div className="flex items-center gap-2">
-                <span
-                  className="w-3 h-3 rounded-full"
-                  style={{ backgroundColor: item.color }}
-                />
-                <span className="text-xs dark:text-white/70 text-slate-600">
-                  {item.name}
-                </span>
-              </div>
-              <span
-                className="text-xs font-semibold"
-                style={{ color: item.color }}
-              >
-                {item.count}
-              </span>
-            </div>
-          ))}
-        </div> */}
-        {/* Legend - 2 on top row, 1 centered below */}
         <div className="flex flex-col items-center gap-2">
-          {/* Row 1 - first 2 legend items */}
           <div className="flex items-center justify-center gap-4">
             {data.slice(0, 2).map((item) => (
               <div
@@ -369,14 +350,16 @@ export default function FileUploadRadialChart({ data = [] }) {
                 <span className="text-xs text-slate-600 dark:text-white/70">
                   {item.name}
                 </span>
-                <span className="text-xs font-semibold" style={{ color: item.color }}>
+                <span
+                  className="text-xs font-semibold"
+                  style={{ color: item.color }}
+                >
                   {item.count}
                 </span>
               </div>
             ))}
           </div>
 
-          {/* Row 2 - remaining item(s), centered */}
           <div className="flex items-center justify-center gap-4">
             {data.slice(2).map((item) => (
               <div
@@ -391,7 +374,10 @@ export default function FileUploadRadialChart({ data = [] }) {
                 <span className="text-xs text-slate-600 dark:text-white/70">
                   {item.name}
                 </span>
-                <span className="text-xs font-semibold" style={{ color: item.color }}>
+                <span
+                  className="text-xs font-semibold"
+                  style={{ color: item.color }}
+                >
                   {item.count}
                 </span>
               </div>
@@ -400,9 +386,7 @@ export default function FileUploadRadialChart({ data = [] }) {
         </div>
       </div>
 
-      {/* ==================================================
-          MODAL – with smooth transitions
-      ================================================== */}
+      {/* Modal */}
       {isMounted && (
         <div
           className={`fixed inset-0 z-[9999] flex items-center justify-center bg-slate-950/55 p-4 backdrop-blur-sm transition-opacity duration-300 ease-in-out ${
@@ -429,22 +413,14 @@ export default function FileUploadRadialChart({ data = [] }) {
                   </span>
                 </h2>
               </div>
+
               <div className="flex shrink-0 items-center gap-2">
-                {/* Search */}
-                <div className="relative w-[220px] sm:w-[260px]">
-                  <Search
-                    size={14}
-                    className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 dark:text-white/30"
-                  />
-                  <input
-                    type="text"
-                    value={search}
-                    onChange={(e) => setSearch(e.target.value)}
-                    placeholder="Search..."
-                    className="h-9 w-full rounded-lg border border-slate-200 bg-white pl-8 pr-3 text-[12px] text-slate-700 outline-none transition focus:border-[#7094ff] focus:ring-2 focus:ring-[#7094ff]/20 dark:border-white/10 dark:bg-white/[0.04] dark:text-white/80"
-                  />
-                </div>
-                {/* Close */}
+                <ViewDeviceToolbar
+                  data={filteredRows}
+                  search={search}
+                  onSearchChange={setSearch}
+                />
+
                 <button
                   type="button"
                   onClick={closeModal}
@@ -472,16 +448,23 @@ export default function FileUploadRadialChart({ data = [] }) {
                         ))}
                       </tr>
                     </thead>
+
                     <tbody>
                       {loading ? (
                         <tr>
-                          <td colSpan={incidentColumns.length} className="px-3 py-10 text-center text-slate-400 dark:text-white/30">
+                          <td
+                            colSpan={incidentColumns.length}
+                            className="px-3 py-10 text-center text-slate-400 dark:text-white/30"
+                          >
                             Loading...
                           </td>
                         </tr>
                       ) : apiError ? (
                         <tr>
-                          <td colSpan={incidentColumns.length} className="px-3 py-10 text-center text-red-500 dark:text-red-400">
+                          <td
+                            colSpan={incidentColumns.length}
+                            className="px-3 py-10 text-center text-red-500 dark:text-red-400"
+                          >
                             {apiError}
                           </td>
                         </tr>
@@ -492,34 +475,42 @@ export default function FileUploadRadialChart({ data = [] }) {
                             className="bg-white transition hover:bg-[#7094ff]/5 dark:bg-transparent dark:hover:bg-white/[0.03]"
                           >
                             <td className="border-b border-slate-100 px-4 py-3 font-medium text-sky-600 dark:border-white/[0.05] dark:text-sky-400">
-                              {row.ipAddress || row.ipaddress || "NA"}
+                              {getColumnValue(row, "ipAddress") || "NA"}
                             </td>
+
                             <td className="border-b border-slate-100 px-4 py-3 text-slate-700 dark:border-white/[0.05] dark:text-white/80">
                               {row.action || "NA"}
                             </td>
+
                             <td className="border-b border-slate-100 px-4 py-3 text-slate-700 dark:border-white/[0.05] dark:text-white/80">
-                              {row.applicationName || "NA"}
+                              {getColumnValue(row, "applicationName") || "NA"}
                             </td>
+
                             <td
                               className="max-w-[360px] truncate border-b border-slate-100 px-4 py-3 text-slate-400 dark:border-white/[0.05] dark:text-white/30"
-                              title={row.fileDetails || row.file_details || row.fileName || ""}
+                              title={getColumnValue(row, "fileDetails") || ""}
                             >
-                              {row.fileDetails || row.file_details || row.fileName || "NA"}
+                              {getColumnValue(row, "fileDetails") || "NA"}
                             </td>
+
                             <td className="whitespace-nowrap border-b border-slate-100 px-4 py-3 text-right text-slate-400 dark:border-white/[0.05] dark:text-white/40">
                               {row.timestamp || "NA"}
                             </td>
+
                             <td
                               className="max-w-[200px] truncate border-b border-slate-100 px-4 py-3 text-slate-400 dark:border-white/[0.05] dark:text-white/40"
-                              title={row.destinationPath || row.destination_path || ""}
+                              title={getColumnValue(row, "destinationPath") || ""}
                             >
-                              {row.destinationPath || row.destination_path || "NA"}
+                              {getColumnValue(row, "destinationPath") || "NA"}
                             </td>
                           </tr>
                         ))
                       ) : (
                         <tr>
-                          <td colSpan={incidentColumns.length} className="px-3 py-10 text-center text-slate-400 dark:text-white/30">
+                          <td
+                            colSpan={incidentColumns.length}
+                            className="px-3 py-10 text-center text-slate-400 dark:text-white/30"
+                          >
                             No records found
                           </td>
                         </tr>
@@ -534,22 +525,31 @@ export default function FileUploadRadialChart({ data = [] }) {
                     <span className="text-[12px] text-slate-500 dark:text-white/40">
                       Showing {startRecord}-{endRecord} of {filteredRows.length}
                     </span>
+
                     <div className="flex items-center gap-2">
                       <button
                         type="button"
                         disabled={safePage === 1}
-                        onClick={() => setCurrentPage((prev) => Math.max(1, prev - 1))}
+                        onClick={() =>
+                          setCurrentPage((prev) => Math.max(1, prev - 1))
+                        }
                         className="inline-flex h-8 items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 text-[12px] font-medium text-slate-700 transition hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-50 dark:border-white/10 dark:bg-white/[0.04] dark:text-white/70 dark:hover:bg-white/[0.08]"
                       >
                         <ChevronLeft size={14} /> Prev
                       </button>
+
                       <span className="rounded-lg bg-white px-3 py-1.5 text-[12px] font-semibold text-slate-700 ring-1 ring-slate-200 dark:bg-white/[0.06] dark:text-white/80 dark:ring-white/10">
                         {safePage} / {totalPages}
                       </span>
+
                       <button
                         type="button"
                         disabled={safePage === totalPages}
-                        onClick={() => setCurrentPage((prev) => Math.min(totalPages, prev + 1))}
+                        onClick={() =>
+                          setCurrentPage((prev) =>
+                            Math.min(totalPages, prev + 1)
+                          )
+                        }
                         className="inline-flex h-8 items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 text-[12px] font-medium text-slate-700 transition hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-50 dark:border-white/10 dark:bg-white/[0.04] dark:text-white/70 dark:hover:bg-white/[0.08]"
                       >
                         Next <ChevronRight size={14} />

@@ -77,6 +77,7 @@ const CreateNetworkPolicy = () => {
 
   const applicationGroups = [
     { name: "Chrome", description: "Google Chrome web browser", icon: <Globe size={20} /> },
+     { name: "WhatsApp", description: "Whatsapp.exe file transfer client", icon: <Share2 size={20} /> },
     { name: "FireFox", description: "Mozilla Firefox web browser", icon: <Globe size={20} /> },
     { name: "Safari", description: "Apple Safari web browser", icon: <Globe size={20} /> },
     { name: "Iexplore", description: "Microsoft Internet Explorer web browser", icon: <Globe size={20} /> },
@@ -93,8 +94,8 @@ const CreateNetworkPolicy = () => {
     { name: "mstsc", description: "mstsc.exe file transfer client", icon: <Share2 size={20} /> },
     { name: "UltraViewer", description: "UltraViewer.exe file transfer client", icon: <Share2 size={20} /> },
     { name: "TeamViewer", description: "TeamViewer.exe file transfer client", icon: <Share2 size={20} /> },
-    { name: "Webex", description: "cloud-based collaboration ", icon: <Upload size={20} /> },
-    { name: "ChromeRemoteDesktop", description: "Chrome Remote Desktop", icon: <Upload size={20} /> },
+    // { name: "ChromeRemoteDesktop", description: "Chrome Remote Desktop", icon: <Upload size={20} /> },
+    // { name: "WhatsApp", description: "Whatsapp.exe file transfer client", icon: <Share2 size={20} /> },
   ];
 
   const channelControls = [
@@ -104,6 +105,7 @@ const CreateNetworkPolicy = () => {
     { name: "Network Share", description: "Controls sensitive data transferred through network shares", icon: Network },
     { name: "Clipboard Copy", description: "Controls copying of sensitive data through the clipboard", icon: Copy },
     { name: "Email Shares", description: "Controls sensitive data shared through email", icon: Mail },
+      { name: "Remote Access Control", description: "Controls sensitive data shared through email", icon: Mail },
   ];
 
   const severityLevels = [

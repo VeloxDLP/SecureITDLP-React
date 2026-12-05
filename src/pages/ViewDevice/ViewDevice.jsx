@@ -1,8 +1,7 @@
+
 import React, { useState, useEffect } from "react";
 import {
-  Settings,
   Eye,
-  Search,
   Plus,
   Minus,
   Info,
@@ -11,6 +10,7 @@ import {
 import { useNavigate } from "react-router-dom";
 import { dashboardService } from "../../services/dashboardService";
 import { useTheme } from "../../context/ThemeContext";
+import ViewDeviceToolbar from "./ViewDeviceToolbar";
 
 export default function DeviceDashboard() {
   const { isDark } = useTheme();
@@ -22,6 +22,7 @@ export default function DeviceDashboard() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
+  // Fetch device data
   useEffect(() => {
     fetchDeviceData();
   }, []);
@@ -57,6 +58,7 @@ export default function DeviceDashboard() {
     }
   };
 
+  // Format date
   const formatDate = (dateString) => {
     if (!dateString) return "N/A";
 
@@ -77,6 +79,7 @@ export default function DeviceDashboard() {
     }
   };
 
+  // Fallback data
   const getFallbackData = () => [
     {
       branch: "PALGHAR",
@@ -110,10 +113,14 @@ export default function DeviceDashboard() {
     },
   ];
 
-  /* =========================================================
-     STYLES
-  ========================================================= */
+  // Import handler
+  const handleImportData = (importedData) => {
+    setViewDeviceData(importedData);
+    setExpanded(null);
+    setError(null);
+  };
 
+  // Styles
   const styles = {
     page: {
       fontFamily:
@@ -130,9 +137,7 @@ export default function DeviceDashboard() {
 
     panel: {
       background: isDark ? "#020617" : "#ffffff",
-      border: isDark
-        ? "1px solid #1a2a4a"
-        : "1px solid #e2e8f0",
+      border: isDark ? "1px solid #1a2a4a" : "1px solid #e2e8f0",
       borderRadius: "12px",
       overflow: "hidden",
       padding: "16px 20px",
@@ -160,49 +165,6 @@ export default function DeviceDashboard() {
       fontWeight: 600,
       color: isDark ? "#cdd5e6" : "#1e293b",
       margin: 0,
-    },
-
-    headerRight: {
-      display: "flex",
-      alignItems: "center",
-      gap: "6px",
-      flexWrap: "wrap",
-    },
-
-    pillBtn: {
-      background: isDark ? "#020617" : "#f8fafc",
-      border: isDark
-        ? "1px solid #1a2a4a"
-        : "1px solid #e2e8f0",
-      color: isDark ? "#b7c0d8" : "#475569",
-      fontSize: "11px",
-      fontWeight: 500,
-      padding: "5px 10px",
-      borderRadius: "6px",
-      cursor: "pointer",
-      transition: "all 0.15s ease",
-      whiteSpace: "nowrap",
-    },
-
-    searchWrap: {
-      display: "flex",
-      alignItems: "center",
-      gap: "4px",
-      background: isDark ? "#020617" : "#f8fafc",
-      border: isDark
-        ? "1px solid #1a2a4a"
-        : "1px solid #e2e8f0",
-      borderRadius: "6px",
-      padding: "4px 10px",
-    },
-
-    searchInput: {
-      background: "transparent",
-      border: "none",
-      outline: "none",
-      color: isDark ? "#e2e8f0" : "#1e293b",
-      fontSize: "12px",
-      width: "120px",
     },
 
     tableWrap: {
@@ -248,9 +210,7 @@ export default function DeviceDashboard() {
       background: isDark ? "#020617" : "#ffffff",
       borderRadius: "10px",
       overflow: "hidden",
-      border: isDark
-        ? "1px solid #1a2a4a"
-        : "1px solid #e2e8f0",
+      border: isDark ? "1px solid #1a2a4a" : "1px solid #e2e8f0",
       flexShrink: 0,
     },
 
@@ -307,9 +267,7 @@ export default function DeviceDashboard() {
 
     detailsPanel: {
       background: isDark ? "#020617" : "#f8fafc",
-      borderTop: isDark
-        ? "1px solid #1a2a4a"
-        : "1px solid #e2e8f0",
+      borderTop: isDark ? "1px solid #1a2a4a" : "1px solid #e2e8f0",
       padding: "14px 16px 16px 50px",
     },
 
@@ -324,9 +282,7 @@ export default function DeviceDashboard() {
     },
 
     detailsDivider: {
-      borderBottom: isDark
-        ? "1px solid #1a2a4a"
-        : "1px solid #e2e8f0",
+      borderBottom: isDark ? "1px solid #1a2a4a" : "1px solid #e2e8f0",
       marginBottom: "12px",
     },
 
@@ -365,9 +321,7 @@ export default function DeviceDashboard() {
 
     eyeButton: {
       background: "transparent",
-      border: isDark
-        ? "1px solid #1a2a4a"
-        : "1px solid #e2e8f0",
+      border: isDark ? "1px solid #1a2a4a" : "1px solid #e2e8f0",
       borderRadius: "6px",
       padding: "3px 8px",
       cursor: "pointer",
@@ -450,28 +404,27 @@ export default function DeviceDashboard() {
     },
   };
 
-  /* =========================================================
-     SEARCH FILTER
-  ========================================================= */
-
-  const filtered = viewDeviceData.filter((d) =>
-    [d.branch, d.host, d.ip, d.user].some((v) =>
-      v?.toLowerCase().includes(search.toLowerCase())
+  // Search filter
+  const filtered = viewDeviceData.filter((device) =>
+    [
+      device.branch,
+      device.host,
+      device.ip,
+      device.user,
+      device.agentStatus,
+      device.zone,
+      device.serverIp,
+    ].some((value) =>
+      String(value || "").toLowerCase().includes(search.toLowerCase())
     )
   );
 
-  /* =========================================================
-     EXPAND / COLLAPSE
-  ========================================================= */
-
+  // Expand / Collapse
   const toggleExpand = (i) => {
     setExpanded(expanded === i ? null : i);
   };
 
-  /* =========================================================
-     STATUS
-  ========================================================= */
-
+  // Status styles
   const getStatusStyle = (status) => {
     if (status?.toLowerCase() === "up") {
       return styles.statusPill;
@@ -496,11 +449,7 @@ export default function DeviceDashboard() {
     return styles.plusBtnDown;
   };
 
-  /* =========================================================
-     BUTTON HANDLERS
-  ========================================================= */
-
-  // Button 1 → Device Details
+  // Button 1: Device Details
   const handleEyeClick = (device) => {
     console.log("Opening Drive Detail for device:", device);
 
@@ -511,7 +460,7 @@ export default function DeviceDashboard() {
     });
   };
 
-  // Button 2 → Device Active Policy (FIXED ROUTE)
+  // Button 2: Device Active Policy
   const handlePolicyClick = (device) => {
     console.log("Opening Active Policy for device:", device);
 
@@ -523,71 +472,62 @@ export default function DeviceDashboard() {
     });
   };
 
-  /* =========================================================
-     LOADING / ERROR
-  ========================================================= */
-
+  // Loading
   if (loading) {
     return <div style={styles.loading}>Loading devices...</div>;
   }
 
+  // Error
   if (error && viewDeviceData.length === 0) {
     return <div style={styles.error}>{error}</div>;
   }
 
-  /* =========================================================
-     UI
-  ========================================================= */
-
   return (
     <div style={styles.page}>
       <div style={styles.panel}>
-
         {/* HEADER */}
         <div style={styles.panelHeader}>
           <h2 style={styles.panelTitle}>View Devices</h2>
 
-          <div style={styles.headerRight}>
-            <button style={styles.pillBtn}>Excel</button>
-            <button style={styles.pillBtn}>Copy</button>
-            <button style={styles.pillBtn}>CSV</button>
-            <button style={styles.pillBtn}>PDF</button>
-
-            <div style={styles.searchWrap}>
-              <Search
-                size={12}
-                color={isDark ? "#7c87a3" : "#94a3b8"}
-              />
-
-              <input
-                style={styles.searchInput}
-                placeholder="Search identities"
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-              />
-            </div>
-          </div>
+          <ViewDeviceToolbar
+            data={filtered}
+            search={search}
+            onSearchChange={setSearch}
+            onImportData={handleImportData}
+          />
         </div>
 
         {/* TABLE */}
         <div style={styles.tableWrap}>
-
           {/* TABLE HEADER */}
           <div style={styles.headerRowCard}>
-            <div style={{ ...styles.headerCell, flex: 0.5 }}>Branch Name</div>
-            <div style={{ ...styles.headerCell, flex: 0.8 }}>Host Name</div>
-            <div style={{ ...styles.headerCell, flex: 0.7 }}>Device IP</div>
-            <div style={{ ...styles.headerCell, flex: 0.8 }}>User Name</div>
+            <div style={{ ...styles.headerCell, flex: 0.5 }}>
+              Branch Name
+            </div>
+
+            <div style={{ ...styles.headerCell, flex: 0.8 }}>
+              Host Name
+            </div>
+
+            <div style={{ ...styles.headerCell, flex: 0.7 }}>
+              Device IP
+            </div>
+
+            <div style={{ ...styles.headerCell, flex: 0.8 }}>
+              User Name
+            </div>
           </div>
 
           {/* SCROLLABLE ROWS */}
-          <div style={styles.scrollableRows} className="custom-scrollbar">
+          <div
+            style={styles.scrollableRows}
+            className="custom-scrollbar"
+          >
             {filtered.length === 0 ? (
               <div style={styles.noData}>No devices found</div>
             ) : (
-              filtered.map((d, i) => (
+              filtered.map((device, i) => (
                 <div key={i} style={styles.rowGroup}>
-
                   {/* MAIN ROW */}
                   <div
                     style={{
@@ -602,7 +542,8 @@ export default function DeviceDashboard() {
                   >
                     {/* PLUS / MINUS */}
                     <button
-                      style={getPlusButtonStyle(d.agentStatus)}
+                      type="button"
+                      style={getPlusButtonStyle(device.agentStatus)}
                       title="Toggle details"
                       onClick={(e) => {
                         e.stopPropagation();
@@ -610,28 +551,36 @@ export default function DeviceDashboard() {
                       }}
                     >
                       {expanded === i ? (
-                        <Minus size={12} color="#ffffff" strokeWidth={4} />
+                        <Minus
+                          size={12}
+                          color="#ffffff"
+                          strokeWidth={4}
+                        />
                       ) : (
-                        <Plus size={12} color="#ffffff" strokeWidth={4} />
+                        <Plus
+                          size={12}
+                          color="#ffffff"
+                          strokeWidth={4}
+                        />
                       )}
                     </button>
 
                     <div style={{ ...styles.cell, flex: 0.5 }}>
-                      {d.branch || "N/A"}
+                      {device.branch || "N/A"}
                     </div>
 
                     <div style={{ flex: 0.8 }}>
                       <span style={styles.hostLink}>
-                        {d.host || "N/A"}
+                        {device.host || "N/A"}
                       </span>
                     </div>
 
                     <div style={{ ...styles.cell, flex: 0.7 }}>
-                      {d.ip || "N/A"}
+                      {device.ip || "N/A"}
                     </div>
 
                     <div style={{ ...styles.cell, flex: 0.8 }}>
-                      {d.user || "N/A"}
+                      {device.user || "N/A"}
                     </div>
                   </div>
 
@@ -646,13 +595,17 @@ export default function DeviceDashboard() {
                       <div style={styles.detailsDivider} />
 
                       <div style={styles.detailsGrid}>
-
                         {/* AGENT STATUS */}
                         <div style={styles.detailItem}>
-                          <div style={styles.detailLabel}>Agent Status</div>
-                          <span style={getStatusStyle(d.agentStatus)}>
-                            <span style={getStatusDot(d.agentStatus)} />
-                            {d.agentStatus || "N/A"}
+                          <div style={styles.detailLabel}>
+                            Agent Status
+                          </div>
+
+                          <span style={getStatusStyle(device.agentStatus)}>
+                            <span
+                              style={getStatusDot(device.agentStatus)}
+                            />
+                            {device.agentStatus || "N/A"}
                           </span>
                         </div>
 
@@ -661,49 +614,58 @@ export default function DeviceDashboard() {
                           <div style={styles.detailLabel}>
                             Last Agent Communication
                           </div>
+
                           <div style={styles.detailValue}>
-                            {d.lastComm || "N/A"}
+                            {device.lastComm || "N/A"}
                           </div>
                         </div>
 
                         {/* ZONE */}
                         <div style={styles.detailItem}>
                           <div style={styles.detailLabel}>Zone</div>
+
                           <div style={styles.detailValue}>
-                            {d.zone || "N/A"}
+                            {device.zone || "N/A"}
                           </div>
                         </div>
 
-                        {/* SERVER IP + 2 BUTTONS */}
+                        {/* SERVER IP + BUTTONS */}
                         <div style={styles.detailItem}>
                           <div style={styles.detailLabel}>Server IP</div>
+
                           <div style={styles.detailItemRow}>
                             <div style={styles.detailValue}>
-                              {d.serverIp || "N/A"}
+                              {device.serverIp || "N/A"}
                             </div>
 
-                            {/* BUTTON 1 — VIEW DEVICE DETAILS */}
+                            {/* VIEW DEVICE DETAILS */}
                             <button
                               type="button"
                               style={styles.eyeButton}
                               onClick={(e) => {
                                 e.stopPropagation();
-                                handleEyeClick(d);
+                                handleEyeClick(device);
                               }}
                               onMouseEnter={(e) => {
                                 e.currentTarget.style.background = isDark
                                   ? "#0f1f3a"
                                   : "#eff6ff";
-                                e.currentTarget.style.borderColor = "#4f6cf7";
+
+                                e.currentTarget.style.borderColor =
+                                  "#4f6cf7";
+
                                 e.currentTarget.style.color = isDark
                                   ? "#ffffff"
                                   : "#1e293b";
                               }}
                               onMouseLeave={(e) => {
-                                e.currentTarget.style.background = "transparent";
+                                e.currentTarget.style.background =
+                                  "transparent";
+
                                 e.currentTarget.style.borderColor = isDark
                                   ? "#1a2a4a"
                                   : "#e2e8f0";
+
                                 e.currentTarget.style.color = isDark
                                   ? "#8b95ad"
                                   : "#64748b";
@@ -713,28 +675,34 @@ export default function DeviceDashboard() {
                               View
                             </button>
 
-                            {/* BUTTON 2 — ACTIVE POLICY */}
+                            {/* ACTIVE POLICY */}
                             <button
                               type="button"
                               style={styles.eyeButton}
                               onClick={(e) => {
                                 e.stopPropagation();
-                                handlePolicyClick(d);
+                                handlePolicyClick(device);
                               }}
                               onMouseEnter={(e) => {
                                 e.currentTarget.style.background = isDark
                                   ? "#0f1f3a"
                                   : "#eff6ff";
-                                e.currentTarget.style.borderColor = "#4f6cf7";
+
+                                e.currentTarget.style.borderColor =
+                                  "#4f6cf7";
+
                                 e.currentTarget.style.color = isDark
                                   ? "#ffffff"
                                   : "#1e293b";
                               }}
                               onMouseLeave={(e) => {
-                                e.currentTarget.style.background = "transparent";
+                                e.currentTarget.style.background =
+                                  "transparent";
+
                                 e.currentTarget.style.borderColor = isDark
                                   ? "#1a2a4a"
                                   : "#e2e8f0";
+
                                 e.currentTarget.style.color = isDark
                                   ? "#8b95ad"
                                   : "#64748b";
@@ -745,11 +713,9 @@ export default function DeviceDashboard() {
                             </button>
                           </div>
                         </div>
-
                       </div>
                     </div>
                   )}
-
                 </div>
               ))
             )}

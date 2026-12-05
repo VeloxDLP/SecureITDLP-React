@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect, useRef, useCallback } from "react";
 import {
   ShieldCheck,
   Folder,
@@ -11,6 +11,8 @@ import {
   Check,
   Search,
   X,
+  Trash2,
+  AlertTriangle,
 } from "lucide-react";
 import { useTheme } from "../../context/ThemeContext";
 import { dashboardService } from "../../services/dashboardService";
@@ -59,6 +61,11 @@ function ApplyNetworkPolicy() {
   // Endpoint search
   const [endpointSearch, setEndpointSearch] = useState("");
 
+  // Delete policy state
+  const [deleteConfirmOpen, setDeleteConfirmOpen] = useState(false);
+  const [policyToDelete, setPolicyToDelete] = useState(null);
+  const [deleting, setDeleting] = useState(false);
+
   // ---- Load branches ----
   useEffect(() => {
     let isMounted = true;
@@ -100,58 +107,52 @@ function ApplyNetworkPolicy() {
     };
   }, []);
 
-  // ---- Load policies ----
-  useEffect(() => {
-    let isMounted = true;
+  // ---- Load policies (callable so we can refresh after delete) ----
+  const fetchPolicies = useCallback(async () => {
+    try {
+      setPoliciesLoading(true);
+      setPoliciesError(null);
 
-    const fetchPolicies = async () => {
-      try {
-        setPoliciesLoading(true);
-        setPoliciesError(null);
+      const data = await dashboardService.getAllNetworkPolicy();
+      console.log("📦 getAllNetworkPolicy raw response:", data);
 
-        const data = await dashboardService.getAllNetworkPolicy();
-        console.log("📦 getAllNetworkPolicy raw response:", data);
+      const raw = Array.isArray(data) ? data : data?.data ?? [];
+      console.log("📋 Policies array:", raw);
 
-        const raw = Array.isArray(data) ? data : data?.data ?? [];
-        console.log("📋 Policies array:", raw);
+      const normalized = raw.map((item, idx) => ({
+        id: item.id ?? item.policyId ?? item.PolicyId ?? idx + 1,
+        name:
+          item.policyName ??
+          item.PolicyName ??
+          item.name ??
+          item.Name ??
+          (typeof item === "string" ? item : `Policy ${idx + 1}`),
+        description:
+          item.description ??
+          item.Description ??
+          item.policyDescription ??
+          item.PolicyDescription ??
+          "Configure policy, source, destination, control, details.",
+        raw: item,
+      }));
 
-        const normalized = raw.map((item, idx) => ({
-          id: item.id ?? item.policyId ?? item.PolicyId ?? idx + 1,
-          name:
-            item.policyName ??
-            item.PolicyName ??
-            item.name ??
-            item.Name ??
-            (typeof item === "string" ? item : `Policy ${idx + 1}`),
-          description:
-            item.description ??
-            item.Description ??
-            item.policyDescription ??
-            item.PolicyDescription ??
-            "Configure policy, source, destination, control, details.",
-          raw: item,
-        }));
-
-        console.log("✅ Normalized policies:", normalized);
-        if (isMounted) setPolicies(normalized);
-      } catch (err) {
-        console.error("❌ Failed to fetch network policies:", err);
-        if (isMounted)
-          setPoliciesError(
-            err?.response?.data?.message ||
-              err?.message ||
-              "Failed to load policies."
-          );
-      } finally {
-        if (isMounted) setPoliciesLoading(false);
-      }
-    };
-
-    fetchPolicies();
-    return () => {
-      isMounted = false;
-    };
+      console.log("✅ Normalized policies:", normalized);
+      setPolicies(normalized);
+    } catch (err) {
+      console.error("❌ Failed to fetch network policies:", err);
+      setPoliciesError(
+        err?.response?.data?.message ||
+          err?.message ||
+          "Failed to load policies.",
+      );
+    } finally {
+      setPoliciesLoading(false);
+    }
   }, []);
+
+  useEffect(() => {
+    fetchPolicies();
+  }, [fetchPolicies]);
 
   // ---- Fetch policy details when selected ----
   useEffect(() => {
@@ -187,7 +188,7 @@ function ApplyNetworkPolicy() {
           setDetailsError(
             err?.response?.data?.message ||
               err?.message ||
-              "Failed to load policy details."
+              "Failed to load policy details.",
           );
       } finally {
         if (isMounted) setDetailsLoading(false);
@@ -218,7 +219,7 @@ function ApplyNetworkPolicy() {
 
         console.log("🔎 Fetching devices for branch:", selectedBranch);
         const response = await dashboardService.getDevicesByBranch(
-          selectedBranch
+          selectedBranch,
         );
         console.log("📦 getDevicesByBranch raw response:", response);
 
@@ -230,7 +231,6 @@ function ApplyNetworkPolicy() {
           ? response
           : [];
 
-        // Normalize each item → { id, name, ip, raw }
         const normalized = list.map((item, idx) => {
           if (typeof item === "string") {
             return {
@@ -275,7 +275,7 @@ function ApplyNetworkPolicy() {
           setEndpointsError(
             err?.response?.data?.message ||
               err?.message ||
-              "Failed to load devices."
+              "Failed to load devices.",
           );
       } finally {
         if (isMounted) setEndpointsLoading(false);
@@ -319,6 +319,9 @@ function ApplyNetworkPolicy() {
     );
   });
 
+  // ---- Derived: currently selected policy ----
+  const currentPolicy = policies.find((p) => p.id === selectedPolicy);
+
   // ---- Handlers ----
   const handlePolicySelect = (policyId) => {
     setSelectedPolicy(policyId);
@@ -335,22 +338,22 @@ function ApplyNetworkPolicy() {
     setSelectedEndpoints((prev) =>
       prev.includes(endpointId)
         ? prev.filter((id) => id !== endpointId)
-        : [...prev, endpointId]
+        : [...prev, endpointId],
     );
   };
 
-  // ---- Build Apply Policy payload (same values shown on screen) ----
+  // ---- Build Apply Policy payload ----
   const buildApplyPayload = () => {
     const branchObj = branches.find((b) => b.id === selectedBranch);
 
-    // selectedEndpoints holds internal ids ("NAME-index") → send the real device names
     const deviceNames = endpoints
       .filter((e) => selectedEndpoints.includes(e.id))
       .map((e) => e.name);
 
     return {
       policyName: policyDetails?.policyName || currentPolicy?.name || "",
-      Description: policyDetails?.description || currentPolicy?.description || "",
+      Description:
+        policyDetails?.description || currentPolicy?.description || "",
       mode: details.mode[0] || "",
       fileTypes: details.fileType,
       applications: details.application,
@@ -372,7 +375,6 @@ function ApplyNetworkPolicy() {
     try {
       const response = await dashboardService.ApplyNetworkPolicy(payload);
 
-      // Backend returns the event ids to poll (same shape handling as PrinterControl)
       const body = response?.data;
       const eventIds = Array.isArray(body)
         ? body
@@ -405,7 +407,7 @@ function ApplyNetworkPolicy() {
     }
   };
 
-  // Tracker closed (X) → reset the form so the next apply starts fresh
+  // Tracker closed (X) → reset the form
   const handleTrackerClose = () => {
     setTrackedEventIds([]);
     setSelectedPolicy(null);
@@ -413,6 +415,73 @@ function ApplyNetworkPolicy() {
     setSelectedEndpoints([]);
     setEndpointSearch("");
     pageTopRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+  };
+
+  // ---- Delete policy handlers ----
+  const handleDeleteClick = (policy, e) => {
+    if (e) e.stopPropagation(); // don't select card when clicking trash
+    if (applying || isTracking || deleting) return;
+    setPolicyToDelete(policy);
+    setDeleteConfirmOpen(true);
+  };
+
+  const handleCancelDelete = () => {
+    if (deleting) return;
+    setDeleteConfirmOpen(false);
+    setPolicyToDelete(null);
+  };
+
+  const handleConfirmDelete = async () => {
+    if (!policyToDelete?.name || deleting) return;
+
+    setDeleting(true);
+    try {
+      console.log("🗑️ Deleting policy:", policyToDelete.name);
+      const resp = await dashboardService.deleteSelectedPolicy(
+        policyToDelete.name,
+      );
+      console.log("📦 deleteSelectedPolicy response:", resp);
+
+      const success = resp?.success === true;
+      const message =
+        resp?.message ||
+        (success ? "Policy deleted successfully" : "Failed to delete policy");
+
+      await showAlert({
+        icon: success ? "success" : "error",
+        title: success ? "Policy Deleted" : "Delete Failed",
+        text: message,
+        confirmButtonText: "OK",
+      });
+
+      if (success) {
+        // Clear selection if the deleted policy was selected
+        if (
+          currentPolicy?.name &&
+          currentPolicy.name === policyToDelete.name
+        ) {
+          setSelectedPolicy(null);
+          setPolicyDetails(null);
+        }
+        // Refresh list from backend
+        await fetchPolicies();
+      }
+    } catch (err) {
+      console.error("❌ Error deleting policy:", err);
+      await showAlert({
+        icon: "error",
+        title: "Delete Failed",
+        text:
+          err?.response?.data?.message ||
+          err?.message ||
+          "Failed to delete policy",
+        confirmButtonText: "OK",
+      });
+    } finally {
+      setDeleting(false);
+      setDeleteConfirmOpen(false);
+      setPolicyToDelete(null);
+    }
   };
 
   // ---- Small UI helpers ----
@@ -438,9 +507,26 @@ function ApplyNetworkPolicy() {
     );
   }
 
-  function SectionHeader({ icon: Icon, iconColor, children }) {}
-
-  const currentPolicy = policies.find((p) => p.id === selectedPolicy);
+  function SectionHeader({ icon: Icon, iconColor, children }) {
+    return (
+      <div className="flex items-center gap-2 mb-2">
+        {Icon && (
+          <Icon
+            size={14}
+            style={{ color: iconColor || "#4F7CFF" }}
+            className="flex-shrink-0"
+          />
+        )}
+        <span
+          className={`text-xs font-semibold uppercase tracking-wide ${
+            isDark ? "text-[#8C93A8]" : "text-slate-500"
+          }`}
+        >
+          {children}
+        </span>
+      </div>
+    );
+  }
 
   const hasGridDetails =
     details.fileType.length > 0 ||
@@ -463,7 +549,7 @@ function ApplyNetworkPolicy() {
     <div ref={pageTopRef} className="w-full">
       <br />
 
-      {/* HEADING — styled like Manage Blacklisted */}
+      {/* HEADING */}
       <div className="flex items-start justify-between mb-7">
         <div className="flex items-center gap-3">
           <div
@@ -559,7 +645,7 @@ function ApplyNetworkPolicy() {
               policies.map((policy) => (
                 <div
                   key={policy.id}
-                  className={`flex cursor-pointer items-center gap-3 rounded-lg border p-4 transition ${
+                  className={`group flex cursor-pointer items-center gap-3 rounded-lg border p-4 transition ${
                     selectedPolicy === policy.id
                       ? isDark
                         ? "bg-[#1a2744] border-[#5A7BFF]"
@@ -570,22 +656,38 @@ function ApplyNetworkPolicy() {
                   }`}
                   onClick={() => handlePolicySelect(policy.id)}
                 >
-                  <div className="flex-1">
+                  <div className="flex-1 min-w-0">
                     <h3
-                      className={`text-base font-medium ${
+                      className={`text-base font-medium truncate ${
                         isDark ? "text-white" : "text-slate-800"
                       }`}
+                      title={policy.name}
                     >
                       {policy.name}
                     </h3>
                     <p
-                      className={`mt-1 text-xs ${
+                      className={`mt-1 text-xs line-clamp-2 ${
                         isDark ? "text-[#8C93A8]" : "text-slate-500"
                       }`}
                     >
                       {policy.description}
                     </p>
                   </div>
+
+                  {/* DELETE BUTTON */}
+                  <button
+                    type="button"
+                    title="Delete policy"
+                    disabled={applying || isTracking || deleting}
+                    onClick={(e) => handleDeleteClick(policy, e)}
+                    className={`flex-shrink-0 rounded-md p-1.5 transition opacity-0 group-hover:opacity-100 disabled:cursor-not-allowed disabled:opacity-30 ${
+                      isDark
+                        ? "text-red-400 hover:bg-red-950/40 hover:text-red-300"
+                        : "text-red-500 hover:bg-red-50 hover:text-red-600"
+                    }`}
+                  >
+                    <Trash2 size={15} />
+                  </button>
                 </div>
               ))
             )}
@@ -615,9 +717,14 @@ function ApplyNetworkPolicy() {
 
                   <div className="min-w-0">
                     <h2
-                      className={`text-lg font-semibold ${
+                      className={`text-lg font-semibold truncate ${
                         isDark ? "text-white" : "text-slate-800"
                       }`}
+                      title={
+                        policyDetails?.policyName ||
+                        currentPolicy?.name ||
+                        "Policy"
+                      }
                     >
                       {policyDetails?.policyName ||
                         currentPolicy?.name ||
@@ -668,10 +775,7 @@ function ApplyNetworkPolicy() {
                   <span>{detailsError}</span>
                 </div>
               ) : (
-                /* Changed grid to a standard 2-column layout */
                 <div className="grid grid-cols-2 gap-x-8 gap-y-6 min-w-0">
-                  
-                  {/* 1. File Type */}
                   {details.fileType.length > 0 && (
                     <div>
                       <SectionHeader icon={Folder} iconColor="#4F7CFF">
@@ -687,7 +791,6 @@ function ApplyNetworkPolicy() {
                     </div>
                   )}
 
-                  {/* 2. Channels */}
                   {details.channels.length > 0 && (
                     <div>
                       <SectionHeader icon={Share2} iconColor="#4F7CFF">
@@ -703,7 +806,6 @@ function ApplyNetworkPolicy() {
                     </div>
                   )}
 
-                  {/* 3. Keywords */}
                   {details.keywords.length > 0 && (
                     <div>
                       <SectionHeader icon={FolderOpen} iconColor="#4F7CFF">
@@ -719,7 +821,6 @@ function ApplyNetworkPolicy() {
                     </div>
                   )}
 
-                  {/* 4. REGEX */}
                   {details.regex.length > 0 && (
                     <div>
                       <SectionHeader icon={Folder} iconColor="#4F7CFF">
@@ -735,7 +836,6 @@ function ApplyNetworkPolicy() {
                     </div>
                   )}
 
-                  {/* 5. Application (Full Width) */}
                   {details.application.length > 0 && (
                     <div className="col-span-2">
                       <SectionHeader icon={Share2} iconColor="#4F7CFF">
@@ -876,6 +976,7 @@ function ApplyNetworkPolicy() {
                         className={`text-xs truncate ${
                           isDark ? "text-white" : "text-slate-700"
                         }`}
+                        title={b.label}
                       >
                         {b.label}
                       </span>
@@ -920,10 +1021,7 @@ function ApplyNetworkPolicy() {
                 </div>
               ) : endpointsLoading ? (
                 <div className="h-full flex flex-col items-center justify-center gap-2">
-                  <Loader2
-                    size={22}
-                    className="animate-spin text-[#4F7CFF]"
-                  />
+                  <Loader2 size={22} className="animate-spin text-[#4F7CFF]" />
                   <span
                     className={`text-xs ${
                       isDark ? "text-[#8C93A8]" : "text-slate-500"
@@ -1015,12 +1113,12 @@ function ApplyNetworkPolicy() {
                         const allVisibleSelected =
                           visibleIds.length > 0 &&
                           visibleIds.every((id) =>
-                            selectedEndpoints.includes(id)
+                            selectedEndpoints.includes(id),
                           );
 
                         if (allVisibleSelected) {
                           setSelectedEndpoints((prev) =>
-                            prev.filter((id) => !visibleIds.includes(id))
+                            prev.filter((id) => !visibleIds.includes(id)),
                           );
                         } else {
                           setSelectedEndpoints((prev) => {
@@ -1037,7 +1135,7 @@ function ApplyNetworkPolicy() {
                     >
                       {filteredEndpoints.length > 0 &&
                       filteredEndpoints.every((e) =>
-                        selectedEndpoints.includes(e.id)
+                        selectedEndpoints.includes(e.id),
                       )
                         ? "Deselect All"
                         : "Select All"}
@@ -1045,7 +1143,9 @@ function ApplyNetworkPolicy() {
 
                     <button
                       onClick={handleApplyPolicy}
-                      disabled={selectedEndpoints.length === 0 || applying || isTracking}
+                      disabled={
+                        selectedEndpoints.length === 0 || applying || isTracking
+                      }
                       className="rounded-md bg-[#4F7CFF] px-3 py-1 text-[11px] font-medium text-white hover:bg-[#3A66E0] transition disabled:opacity-50 disabled:cursor-not-allowed whitespace-nowrap flex-shrink-0"
                     >
                       {applying || isTracking ? "Processing…" : "Apply"}
@@ -1071,7 +1171,7 @@ function ApplyNetworkPolicy() {
                     ) : (
                       filteredEndpoints.map((endpoint) => {
                         const isSelected = selectedEndpoints.includes(
-                          endpoint.id
+                          endpoint.id,
                         );
                         return (
                           <div
@@ -1114,6 +1214,7 @@ function ApplyNetworkPolicy() {
                               className={`text-xs flex-1 truncate ${
                                 isDark ? "text-white" : "text-slate-700"
                               }`}
+                              title={endpoint.name}
                             >
                               {endpoint.name}
                             </span>
@@ -1129,7 +1230,7 @@ function ApplyNetworkPolicy() {
         </div>
       </div>
 
-      {/* Real-time policy status (same as Printer/USB policy) */}
+      {/* Real-time policy status */}
       {isTracking && (
         <div ref={trackerRef} className="mt-5 mb-5 scroll-mt-5">
           <PolicyStatusTracker
@@ -1139,8 +1240,86 @@ function ApplyNetworkPolicy() {
           />
         </div>
       )}
+
+      {/* ============ DELETE CONFIRMATION MODAL ============ */}
+      {deleteConfirmOpen && policyToDelete && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-4"
+          onClick={handleCancelDelete}
+        >
+          <div
+            className={`w-full max-w-md rounded-2xl border p-6 shadow-xl ${
+              isDark
+                ? "border-[#2B3345] bg-[#020617]"
+                : "border-slate-200 bg-white"
+            }`}
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-start gap-3">
+              <div
+                className={`flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-full ${
+                  isDark ? "bg-red-950/40" : "bg-red-50"
+                }`}
+              >
+                <AlertTriangle size={20} className="text-red-500" />
+              </div>
+
+              <div className="flex-1 min-w-0">
+                <h3
+                  className={`text-base font-semibold ${
+                    isDark ? "text-white" : "text-slate-800"
+                  }`}
+                >
+                  Delete Policy?
+                </h3>
+                <p
+                  className={`mt-1 text-sm ${
+                    isDark ? "text-[#8C93A8]" : "text-slate-500"
+                  }`}
+                >
+                  This will permanently delete the policy{" "}
+                  <span
+                    className={`font-medium break-all ${
+                      isDark ? "text-white" : "text-slate-800"
+                    }`}
+                  >
+                    “{policyToDelete.name}”
+                  </span>{" "}
+                  from the database. This action cannot be undone.
+                </p>
+              </div>
+            </div>
+
+            <div className="mt-6 flex justify-end gap-2">
+              <button
+                type="button"
+                onClick={handleCancelDelete}
+                disabled={deleting}
+                className={`rounded-lg border px-4 py-2 text-sm font-medium transition disabled:opacity-50 ${
+                  isDark
+                    ? "border-[#2B3345] text-slate-200 hover:bg-[#1A2235]"
+                    : "border-slate-300 text-slate-700 hover:bg-slate-50"
+                }`}
+              >
+                Cancel
+              </button>
+
+              <button
+                type="button"
+                onClick={handleConfirmDelete}
+                disabled={deleting}
+                className="flex items-center gap-2 rounded-lg bg-red-600 px-4 py-2 text-sm font-medium text-white hover:bg-red-700 transition disabled:opacity-50 disabled:cursor-not-allowed"
+              >
+                {deleting && <Loader2 size={14} className="animate-spin" />}
+                {deleting ? "Deleting…" : "Delete"}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
 
 export default ApplyNetworkPolicy;
+
