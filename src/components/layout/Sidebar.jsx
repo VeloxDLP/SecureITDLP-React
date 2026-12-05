@@ -77,16 +77,16 @@ const NAV = [
     ],
   },
 
- {
-    label: 'Devicee',
-    icon: AppWindow,
-    scope: '/app-control',
-    children: [
-      {
-        label: ' Manage Mode',
-        icon: AppWindow,
-        path: '/Devicepolicy',
-      },]},
+//  {
+//     label: 'Devicee',
+//     icon: AppWindow,
+//     scope: '/MacDashboard',
+//     children: [
+//       {
+//         label: 'Mac Dashb',
+//         icon: AppWindow,
+//         path: '/Devicepolicy',
+//       },]},
 
 
   {
