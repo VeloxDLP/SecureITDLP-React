@@ -1,7 +1,8 @@
 
 import React, { useMemo, useState, useEffect } from "react";
-import { Search, X, ChevronLeft, ChevronRight } from "lucide-react";
+import { X, ChevronLeft, ChevronRight } from "lucide-react";
 import { dashboardService } from "../../services/dashboardService";
+import ViewDeviceToolbar from "../../pages/ViewDevice/ViewDeviceToolbar";
 
 // Column configuration
 const incidentColumns = [
@@ -23,7 +24,10 @@ const eventTypeColor = (eventType) => {
   return "text-slate-600 dark:text-white/50";
 };
 
-export default function IncidentByFileType({ data = [], fileTypeData = [] }) {
+export default function IncidentByFileType({
+  data = [],
+  fileTypeData = [],
+}) {
   const [isOpen, setIsOpen] = useState(false);
   const [isMounted, setIsMounted] = useState(false);
   const [isClosing, setIsClosing] = useState(false);
@@ -73,9 +77,8 @@ export default function IncidentByFileType({ data = [], fileTypeData = [] }) {
     setIsOpen(false);
 
     try {
-      const response = await dashboardService.getIncidentByFileTypeModal(
-        item.type
-      );
+      const response =
+        await dashboardService.getIncidentByFileTypeModal(item.type);
 
       console.log("API Response:", response);
 
@@ -157,7 +160,9 @@ export default function IncidentByFileType({ data = [], fileTypeData = [] }) {
 
     return safeData.filter((row) =>
       incidentColumns.some((col) =>
-        String(row[col.accessor] ?? "").toLowerCase().includes(term)
+        String(row[col.accessor] ?? "")
+          .toLowerCase()
+          .includes(term)
       )
     );
   }, [safeData, search]);
@@ -275,21 +280,12 @@ export default function IncidentByFileType({ data = [], fileTypeData = [] }) {
               </div>
 
               <div className="flex shrink-0 items-center gap-2">
-                {/* SEARCH */}
-                <div className="relative w-[220px] sm:w-[260px]">
-                  <Search
-                    size={14}
-                    className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 dark:text-white/30"
-                  />
-
-                  <input
-                    type="text"
-                    value={search}
-                    onChange={(e) => setSearch(e.target.value)}
-                    placeholder="Search..."
-                    className="h-9 w-full rounded-lg border border-slate-200 bg-white pl-8 pr-3 text-[12px] text-slate-700 outline-none transition focus:border-[#7094ff] focus:ring-2 focus:ring-[#7094ff]/20 dark:border-white/10 dark:bg-white/[0.04] dark:text-white/80"
-                  />
-                </div>
+                {/* EXPORT AND SEARCH TOOLBAR */}
+                <ViewDeviceToolbar
+                  data={filteredRows}
+                  search={search}
+                  onSearchChange={setSearch}
+                />
 
                 {/* CLOSE */}
                 <button
@@ -315,7 +311,6 @@ export default function IncidentByFileType({ data = [], fileTypeData = [] }) {
                     </div>
                   ) : (
                     <table className="w-full min-w-[900px] table-fixed border-separate border-spacing-0 text-[13px]">
-                      {/* FIXED COLUMN WIDTHS */}
                       <colgroup>
                         <col style={{ width: "18%" }} />
                         <col style={{ width: "17%" }} />
@@ -344,17 +339,14 @@ export default function IncidentByFileType({ data = [], fileTypeData = [] }) {
                               key={`${row.ipAddress}-${row.timestamp}-${index}`}
                               className="bg-white transition hover:bg-[#7094ff]/5 dark:bg-[#020617] dark:hover:bg-white/[0.03]"
                             >
-                              {/* BRANCH */}
                               <td className="overflow-hidden text-ellipsis whitespace-nowrap border-b border-slate-100 px-4 py-3 text-left align-middle font-medium text-sky-600 dark:border-white/[0.05] dark:text-sky-400">
                                 {row.ipAddress || "NA"}
                               </td>
 
-                              {/* USERNAME */}
                               <td className="overflow-hidden text-ellipsis whitespace-nowrap border-b border-slate-100 px-4 py-3 text-left align-middle text-slate-700 dark:border-white/[0.05] dark:text-white/80">
                                 {row.username || "NA"}
                               </td>
 
-                              {/* EVENT TYPE */}
                               <td
                                 className={`overflow-hidden text-ellipsis whitespace-nowrap border-b border-slate-100 px-4 py-3 text-left align-middle font-medium dark:border-white/[0.05] ${eventTypeColor(
                                   row.eventType
@@ -363,7 +355,6 @@ export default function IncidentByFileType({ data = [], fileTypeData = [] }) {
                                 {row.eventType || "NA"}
                               </td>
 
-                              {/* FILE DETAILS */}
                               <td
                                 className="overflow-hidden text-ellipsis whitespace-nowrap border-b border-slate-100 px-4 py-3 text-left align-middle text-slate-400 dark:border-white/[0.05] dark:text-white/30"
                                 title={row.fileDetails}
@@ -371,7 +362,6 @@ export default function IncidentByFileType({ data = [], fileTypeData = [] }) {
                                 {row.fileDetails || "NA"}
                               </td>
 
-                              {/* TIMESTAMP */}
                               <td
                                 className="overflow-hidden text-ellipsis whitespace-nowrap border-b border-slate-100 px-4 py-3 text-left align-middle tabular-nums text-slate-400 dark:border-white/[0.05] dark:text-white/40"
                                 title={row.timestamp}
@@ -398,7 +388,8 @@ export default function IncidentByFileType({ data = [], fileTypeData = [] }) {
                 {/* FOOTER / PAGINATION */}
                 <div className="flex shrink-0 flex-col gap-1 border-t border-slate-200 bg-slate-50 px-4 py-3 dark:border-white/[0.08] dark:bg-white/[0.02] sm:flex-row sm:items-center sm:justify-between">
                   <span className="text-[10px] text-slate-500 dark:text-white/40">
-                    Showing {startRecord}-{endRecord} of {filteredRows.length}
+                    Showing {startRecord}-{endRecord} of{" "}
+                    {filteredRows.length}
                   </span>
 
                   <div className="flex items-center gap-2">
@@ -406,7 +397,9 @@ export default function IncidentByFileType({ data = [], fileTypeData = [] }) {
                       type="button"
                       disabled={safePage === 1}
                       onClick={() =>
-                        setCurrentPage((prev) => Math.max(1, prev - 1))
+                        setCurrentPage((prev) =>
+                          Math.max(1, prev - 1)
+                        )
                       }
                       className="inline-flex h-8 items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 text-[12px] font-medium text-slate-700 transition hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-50 dark:border-white/10 dark:bg-white/[0.04] dark:text-white/70 dark:hover:bg-white/[0.08]"
                     >

@@ -564,6 +564,15 @@ getDevicesByBranch:async(branch)=>{
     return data;
   },
 
+  deleteSelectedPolicy: async (policyName) => {
+    const { data } = await axiosInstance.delete(
+      `${API_ENDPOINTS.NETWORK_POLICY.DELETE_SELECTED_POLICY}/${encodeURIComponent(
+        policyName,
+      )}`,
+    );
+    return data;
+  },
+
   ApplyNetworkPolicy: async (requestData) => {
     const { data } = await axiosInstance.post(
       API_ENDPOINTS.NETWORK_POLICY.APPLY_NETWORK_POLICY,
@@ -578,6 +587,7 @@ getDevicesByBranch:async(branch)=>{
     );
     return data;
   },
+  
   getDeviceActivePolicy: async (computerName) => {
     const { data } = await axiosInstance.get(
       `${API_ENDPOINTS.DeviceActivePollicy.DEVICE_ACTIVE_POLICY}/${computerName}`,

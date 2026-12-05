@@ -1,3 +1,4 @@
+
 import React, { useEffect, useMemo, useState } from "react";
 import {
   ResponsiveContainer,
@@ -9,7 +10,6 @@ import {
   CartesianGrid,
 } from "recharts";
 import {
-  Search,
   X,
   ChevronLeft,
   ChevronRight,
@@ -17,6 +17,7 @@ import {
 } from "lucide-react";
 
 import { dashboardService } from "../../services/dashboardService";
+import ViewDeviceToolbar from "../../pages/ViewDevice/ViewDeviceToolbar";
 
 // ======================================================
 // MODAL COLUMNS
@@ -33,10 +34,12 @@ const incidentColumns = [
 // ======================================================
 const eventTypeColor = (eventType) => {
   const type = eventType?.toLowerCase() || "";
+
   if (type.includes("upload")) return "text-blue-600 dark:text-blue-400";
   if (type.includes("transfer")) return "text-green-600 dark:text-green-400";
   if (type.includes("usb")) return "text-yellow-600 dark:text-yellow-400";
   if (type.includes("prevent")) return "text-red-600 dark:text-red-400";
+
   return "text-slate-600 dark:text-white/50";
 };
 
@@ -56,35 +59,44 @@ const formatDateForApi = (dateValue) => {
   const value = String(dateValue).trim();
 
   if (/^\d{4}-\d{2}-\d{2}$/.test(value)) return value;
+
   if (/^\d{2}-\d{2}-\d{4}$/.test(value)) {
     const [day, month, year] = value.split("-");
     return `${year}-${month}-${day}`;
   }
+
   if (value.includes("T")) {
     const datePart = value.split("T")[0];
     if (/^\d{4}-\d{2}-\d{2}$/.test(datePart)) return datePart;
   }
+
   const parsed = new Date(value);
+
   if (!isNaN(parsed.getTime())) {
     const year = parsed.getFullYear();
     const month = String(parsed.getMonth() + 1).padStart(2, "0");
     const day = String(parsed.getDate()).padStart(2, "0");
     return `${year}-${month}-${day}`;
   }
+
   return value;
 };
 
 // ======================================================
-// DISPLAY DATE (DD-MM-YYYY) for UI
+// DISPLAY DATE (DD-MM-YYYY) FOR UI
 // ======================================================
 const formatDisplayDate = (dateValue) => {
   if (!dateValue) return "N/A";
+
   const value = String(dateValue);
+
   if (/^\d{2}-\d{2}-\d{4}$/.test(value)) return value;
+
   if (/^\d{4}-\d{2}-\d{2}$/.test(value)) {
     const [year, month, day] = value.split("-");
     return `${day}-${month}-${year}`;
   }
+
   return value;
 };
 
@@ -120,6 +132,7 @@ export default function PreventedApplicationChart({
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [search, setSearch] = useState("");
+
   const pageSize = 10;
   const [currentPage, setCurrentPage] = useState(1);
 
@@ -136,6 +149,7 @@ export default function PreventedApplicationChart({
       document.body.style.position = "";
       document.body.style.width = "";
     }
+
     return () => {
       document.body.style.overflow = "";
       document.body.style.position = "";
@@ -148,6 +162,7 @@ export default function PreventedApplicationChart({
   // ====================================================
   const chartData = useMemo(() => {
     if (!Array.isArray(data)) return [];
+
     return data.map((item) => ({
       ...item,
       date: item?.date,
@@ -175,12 +190,16 @@ export default function PreventedApplicationChart({
     setLoading(true);
 
     setIsMounted(true);
+    setIsClosing(false);
 
     try {
-      const response = await dashboardService.getPreventedApplicationData(apiDate);
+      const response =
+        await dashboardService.getPreventedApplicationData(apiDate);
+
       console.log("Prevented application modal API response:", response);
 
       const rawRows = extractApiRows(response);
+
       console.log("Raw rows:", rawRows);
 
       const transformedRows = rawRows.map((item) => ({
@@ -197,15 +216,18 @@ export default function PreventedApplicationChart({
       }
     } catch (err) {
       console.error("Prevented application modal API error:", err);
+
       const message =
         err?.response?.data?.message ||
         err?.response?.data?.error ||
         err?.message ||
         "Failed to load prevented application data.";
+
       setError(message);
       setModalData([]);
     } finally {
       setLoading(false);
+
       requestAnimationFrame(() => setIsOpen(true));
     }
   };
@@ -215,11 +237,14 @@ export default function PreventedApplicationChart({
   // ====================================================
   const handleBarClick = (entry) => {
     console.log("Prevented application bar clicked:", entry);
+
     const clickedDate = entry?.payload?.date || entry?.date;
+
     if (!clickedDate) {
       console.warn("No date found in clicked bar:", entry);
       return;
     }
+
     handleDateClick(clickedDate);
   };
 
@@ -228,11 +253,14 @@ export default function PreventedApplicationChart({
   // ====================================================
   const closeModal = () => {
     if (!isOpen) return;
+
     setIsClosing(true);
     setIsOpen(false);
   };
 
-  const handleTransitionEnd = () => {
+  const handleTransitionEnd = (event) => {
+    if (event.target !== event.currentTarget) return;
+
     if (isClosing) {
       setIsMounted(false);
       setIsClosing(false);
@@ -250,10 +278,14 @@ export default function PreventedApplicationChart({
   // ====================================================
   const filteredRows = useMemo(() => {
     const term = search.trim().toLowerCase();
+
     if (!term) return modalData;
+
     return modalData.filter((row) =>
       incidentColumns.some((column) =>
-        String(row?.[column.accessor] ?? "").toLowerCase().includes(term)
+        String(row?.[column.accessor] ?? "")
+          .toLowerCase()
+          .includes(term)
       )
     );
   }, [modalData, search]);
@@ -265,17 +297,28 @@ export default function PreventedApplicationChart({
   // ====================================================
   // PAGINATION
   // ====================================================
-  const totalPages = Math.max(1, Math.ceil(filteredRows.length / pageSize));
+  const totalPages = Math.max(
+    1,
+    Math.ceil(filteredRows.length / pageSize)
+  );
+
   const safePage = Math.min(currentPage, totalPages);
+
   const paginatedRows = filteredRows.slice(
     (safePage - 1) * pageSize,
     safePage * pageSize
   );
-  const startRecord = filteredRows.length === 0 ? 0 : (safePage - 1) * pageSize + 1;
-  const endRecord = Math.min(safePage * pageSize, filteredRows.length);
+
+  const startRecord =
+    filteredRows.length === 0 ? 0 : (safePage - 1) * pageSize + 1;
+
+  const endRecord = Math.min(
+    safePage * pageSize,
+    filteredRows.length
+  );
 
   // ====================================================
-  // CUSTOM TOOLTIP (with dark/light theme)
+  // CUSTOM TOOLTIP
   // ====================================================
   const CustomTooltip = (props) => {
     const { active, payload } = props;
@@ -293,15 +336,21 @@ export default function PreventedApplicationChart({
           }`}
           onClick={() => handleDateClick(clickedDate)}
         >
-          <p className={`text-sm font-medium ${isDark ? "text-white" : "text-slate-700"}`}>
+          <p
+            className={`text-sm font-medium ${
+              isDark ? "text-white" : "text-slate-700"
+            }`}
+          >
             {formatDisplayDate(clickedDate)}
           </p>
+
           <p className="text-sm text-blue-600 dark:text-blue-400">
             {count} prevented
           </p>
         </div>
       );
     }
+
     return null;
   };
 
@@ -310,9 +359,7 @@ export default function PreventedApplicationChart({
   // ====================================================
   return (
     <>
-      {/* ==================================================
-          PREVENTED APPLICATION CARD
-      ================================================== */}
+      {/* PREVENTED APPLICATION CARD */}
       <div>
         <div className="mb-3 flex items-center justify-between">
           <p className="text-[12px] font-semibold text-slate-700 dark:text-white/80">
@@ -327,6 +374,7 @@ export default function PreventedApplicationChart({
             margin={{ top: 10, right: 10, left: -38, bottom: 2 }}
           >
             <CartesianGrid strokeDasharray="3 3" stroke={gridColor} />
+
             <XAxis
               dataKey="date"
               tickFormatter={(date) => formatDisplayDate(date).slice(0, 5)}
@@ -334,13 +382,16 @@ export default function PreventedApplicationChart({
               axisLine={false}
               tickLine={false}
             />
+
             <YAxis
               allowDecimals={false}
               tick={axisStyle}
               axisLine={false}
               tickLine={false}
             />
+
             <Tooltip content={<CustomTooltip />} cursor={false} />
+
             <Bar
               dataKey="count"
               fill="#7094ff"
@@ -353,14 +404,16 @@ export default function PreventedApplicationChart({
         </ResponsiveContainer>
       </div>
 
-      {/* ==================================================
-          MODAL – with smooth transitions
-      ================================================== */}
+      {/* MODAL */}
       {isMounted && (
         <div
           className={`fixed inset-0 z-[9999] flex items-center justify-center bg-slate-950/55 p-4 backdrop-blur-sm transition-opacity duration-300 ease-in-out ${
             isOpen ? "opacity-100" : "opacity-0"
-          } ${isOpen ? "pointer-events-auto" : "pointer-events-none"}`}
+          } ${
+            isOpen
+              ? "pointer-events-auto"
+              : "pointer-events-none"
+          }`}
           onTransitionEnd={handleTransitionEnd}
           onClick={(e) => {
             if (e.target === e.currentTarget) closeModal();
@@ -368,34 +421,32 @@ export default function PreventedApplicationChart({
         >
           <div
             className={`flex h-[80vh] w-full max-w-6xl flex-col overflow-hidden rounded-xl border border-slate-200 bg-white shadow-2xl transition-all duration-300 ease-in-out dark:border-white/[0.08] dark:bg-[#020617] ${
-              isOpen ? "scale-100 opacity-100" : "scale-95 opacity-0"
+              isOpen
+                ? "scale-100 opacity-100"
+                : "scale-95 opacity-0"
             }`}
           >
             {/* HEADER */}
-            <div className="flex shrink-0 items-center justify-between gap-3 border-b border-slate-200 px-4 py-3 dark:border-white/[0.08]">
+            <div className="flex shrink-0 flex-col gap-3 border-b border-slate-200 px-4 py-3 dark:border-white/[0.08] sm:flex-row sm:items-center sm:justify-between">
               <div className="min-w-0">
                 <h2 className="truncate text-[15px] font-semibold text-slate-800 dark:text-white">
                   Prevented Application Details
+
                   <span className="ml-2 text-red-600 dark:text-red-400">
-                    {selectedDate ? formatDisplayDate(selectedDate) : ""}
+                    {selectedDate
+                      ? formatDisplayDate(selectedDate)
+                      : ""}
                   </span>
                 </h2>
               </div>
 
-              <div className="flex shrink-0 items-center gap-2">
-                {/* SEARCH */}
-                <div className="relative w-[220px] sm:w-[260px]">
-                  <Search
-                    size={14}
-                    className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 dark:text-white/30"
-                  />
-                  <input
-                    type="text"
-                    value={search}
-                    onChange={(e) => setSearch(e.target.value)}
-                    placeholder="Search..."
-                    disabled={loading}
-                    className="h-9 w-full rounded-lg border border-slate-200 bg-white pl-8 pr-3 text-[12px] text-slate-700 outline-none transition focus:border-[#7094ff] focus:ring-2 focus:ring-[#7094ff]/20 disabled:cursor-not-allowed disabled:opacity-50 dark:border-white/10 dark:bg-white/[0.04] dark:text-white/80"
+              <div className="flex min-w-0 shrink-0 items-center gap-2">
+                {/* DYNAMIC SEARCH AND EXPORT TOOLBAR */}
+                <div className="min-w-0 flex-1">
+                  <ViewDeviceToolbar
+                    data={filteredRows}
+                    search={search}
+                    onSearchChange={setSearch}
                   />
                 </div>
 
@@ -415,7 +466,11 @@ export default function PreventedApplicationChart({
               <div className="flex h-full min-h-0 flex-col overflow-hidden rounded-xl border border-slate-200 dark:border-white/[0.08]">
                 {loading ? (
                   <div className="flex flex-1 flex-col items-center justify-center gap-3">
-                    <Loader2 size={30} className="animate-spin text-indigo-500" />
+                    <Loader2
+                      size={30}
+                      className="animate-spin text-indigo-500"
+                    />
+
                     <p className="text-sm text-slate-500 dark:text-white/50">
                       Loading prevented applications for{" "}
                       <span className="font-medium text-indigo-500">
@@ -429,8 +484,10 @@ export default function PreventedApplicationChart({
                     <p className="text-sm font-medium text-slate-500 dark:text-white/50">
                       {error}
                     </p>
+
                     <p className="text-xs text-slate-400 dark:text-white/30">
-                      No records available for {formatDisplayDate(selectedDate)}
+                      No records available for{" "}
+                      {formatDisplayDate(selectedDate)}
                     </p>
                   </div>
                 ) : (
@@ -448,6 +505,7 @@ export default function PreventedApplicationChart({
                           ))}
                         </tr>
                       </thead>
+
                       <tbody>
                         {paginatedRows.length > 0 ? (
                           paginatedRows.map((row, index) => (
@@ -458,6 +516,7 @@ export default function PreventedApplicationChart({
                               <td className="border-b border-slate-100 px-4 py-3 font-medium text-sky-600 dark:border-white/[0.05] dark:text-sky-400">
                                 {row.ipAddress || "NA"}
                               </td>
+
                               <td
                                 className={`border-b border-slate-100 px-4 py-3 font-medium dark:border-white/[0.05] ${eventTypeColor(
                                   row.eventType
@@ -465,12 +524,14 @@ export default function PreventedApplicationChart({
                               >
                                 {row.eventType || "NA"}
                               </td>
+
                               <td
                                 className="max-w-[360px] truncate border-b border-slate-100 px-4 py-3 text-slate-400 dark:border-white/[0.05] dark:text-white/30"
                                 title={row.fileDetails || "NA"}
                               >
                                 {row.fileDetails || "NA"}
                               </td>
+
                               <td className="whitespace-nowrap border-b border-slate-100 px-4 py-3 text-right text-slate-400 dark:border-white/[0.05] dark:text-white/40">
                                 {row.timestamp || "NA"}
                               </td>
@@ -478,8 +539,12 @@ export default function PreventedApplicationChart({
                           ))
                         ) : (
                           <tr>
-                            <td colSpan={incidentColumns.length} className="px-3 py-10 text-center text-slate-400 dark:text-white/30">
-                              No records found for {formatDisplayDate(selectedDate)}
+                            <td
+                              colSpan={incidentColumns.length}
+                              className="px-3 py-10 text-center text-slate-400 dark:text-white/30"
+                            >
+                              No records found for{" "}
+                              {formatDisplayDate(selectedDate)}
                             </td>
                           </tr>
                         )}
@@ -492,25 +557,37 @@ export default function PreventedApplicationChart({
                 {!loading && modalData.length > 0 && (
                   <div className="flex shrink-0 flex-col gap-3 border-t border-slate-200 bg-slate-50 px-4 py-3 dark:border-white/[0.08] dark:bg-white/[0.02] sm:flex-row sm:items-center sm:justify-between">
                     <span className="text-[12px] text-slate-500 dark:text-white/40">
-                      Showing {startRecord}-{endRecord} of {filteredRows.length}
+                      Showing {startRecord}-{endRecord} of{" "}
+                      {filteredRows.length}
                     </span>
+
                     <div className="flex items-center gap-2">
                       <button
                         type="button"
                         disabled={safePage === 1}
-                        onClick={() => setCurrentPage((prev) => Math.max(1, prev - 1))}
+                        onClick={() =>
+                          setCurrentPage((prev) =>
+                            Math.max(1, prev - 1)
+                          )
+                        }
                         className="inline-flex h-8 items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 text-[12px] font-medium text-slate-700 transition hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-50 dark:border-white/10 dark:bg-white/[0.04] dark:text-white/70 dark:hover:bg-white/[0.08]"
                       >
                         <ChevronLeft size={14} />
                         Prev
                       </button>
+
                       <span className="rounded-lg bg-white px-3 py-1.5 text-[12px] font-semibold text-slate-700 ring-1 ring-slate-200 dark:bg-white/[0.06] dark:text-white/80 dark:ring-white/10">
                         {safePage} / {totalPages}
                       </span>
+
                       <button
                         type="button"
                         disabled={safePage === totalPages}
-                        onClick={() => setCurrentPage((prev) => Math.min(totalPages, prev + 1))}
+                        onClick={() =>
+                          setCurrentPage((prev) =>
+                            Math.min(totalPages, prev + 1)
+                          )
+                        }
                         className="inline-flex h-8 items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 text-[12px] font-medium text-slate-700 transition hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-50 dark:border-white/10 dark:bg-white/[0.04] dark:text-white/70 dark:hover:bg-white/[0.08]"
                       >
                         Next

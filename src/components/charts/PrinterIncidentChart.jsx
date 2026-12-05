@@ -1,13 +1,13 @@
 
 import React, { useEffect, useMemo, useState } from "react";
 import {
-  Search,
   X,
   ChevronLeft,
   ChevronRight,
   RefreshCw,
 } from "lucide-react";
 import { dashboardService } from "../../services/dashboardService";
+import ViewDeviceToolbar from "../../pages/ViewDevice/ViewDeviceToolbar";
 
 const incidentColumns = [
   { accessor: "ipAddress", header: "IP ADDRESS" },
@@ -52,6 +52,38 @@ export default function PrinterIncidentChart({
   const [currentPage, setCurrentPage] = useState(1);
 
   const pageSize = 10;
+
+  // FIELD HELPERS
+  const formatTimestamp = (value) => {
+    if (!value) return "NA";
+    return String(value);
+  };
+
+  const getIpAddress = (row) =>
+    row?.ipAddress ??
+    row?.IP_ADDRESS ??
+    row?.ipaddress ??
+    "NA";
+
+  const getEventType = (row) =>
+    row?.eventType ??
+    row?.jobStatus ??
+    row?.JobStatus ??
+    row?.job_status ??
+    "PRINT JOB";
+
+  const getFileDetails = (row) =>
+    row?.fileDetails ??
+    row?.document ??
+    row?.DOCUMENT ??
+    "NA";
+
+  const getTimestamp = (row) =>
+    row?.timestamp ??
+    row?.date ??
+    row?.DATE ??
+    row?.time ??
+    "NA";
 
   // FETCH PRINTER INCIDENTS
   const fetchPrinterIncidents = async () => {
@@ -128,18 +160,24 @@ export default function PrinterIncidentChart({
     setError("");
   };
 
-  // SEARCH
+  // SEARCH AND FILTER
   const filteredRows = useMemo(() => {
     const term = search.trim().toLowerCase();
 
     if (!term) return modalData;
 
-    return modalData.filter((row) =>
-      incidentColumns.some((column) => {
-        const value = row?.[column.accessor];
-        return String(value ?? "").toLowerCase().includes(term);
-      })
-    );
+    return modalData.filter((row) => {
+      const searchableValues = [
+        getIpAddress(row),
+        getEventType(row),
+        getFileDetails(row),
+        getTimestamp(row),
+      ];
+
+      return searchableValues.some((value) =>
+        String(value ?? "").toLowerCase().includes(term)
+      );
+    });
   }, [modalData, search]);
 
   // RESET PAGE
@@ -169,38 +207,6 @@ export default function PrinterIncidentChart({
     safePage * pageSize,
     filteredRows.length
   );
-
-  // FIELD HELPERS
-  const formatTimestamp = (value) => {
-    if (!value) return "NA";
-    return String(value);
-  };
-
-  const getIpAddress = (row) =>
-    row?.ipAddress ??
-    row?.IP_ADDRESS ??
-    row?.ipaddress ??
-    "NA";
-
-  const getEventType = (row) =>
-    row?.eventType ??
-    row?.jobStatus ??
-    row?.JobStatus ??
-    row?.job_status ??
-    "PRINT JOB";
-
-  const getFileDetails = (row) =>
-    row?.fileDetails ??
-    row?.document ??
-    row?.DOCUMENT ??
-    "NA";
-
-  const getTimestamp = (row) =>
-    row?.timestamp ??
-    row?.date ??
-    row?.DATE ??
-    row?.time ??
-    "NA";
 
   return (
     <>
@@ -268,9 +274,16 @@ export default function PrinterIncidentChart({
 
       {/* MODAL */}
       {showModal && (
-        <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-slate-950/55 p-4 backdrop-blur-sm">
-          <div className="flex h-[80vh] w-full max-w-6xl flex-col overflow-hidden rounded-xl border border-slate-200 bg-white shadow-2xl dark:border-white/[0.08] dark:bg-[#020617]">
-
+        <div
+          className="fixed inset-0 z-[9999] flex items-center justify-center bg-slate-950/55 p-4 backdrop-blur-sm"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) closeModal();
+          }}
+        >
+          <div
+            className="flex h-[80vh] w-full max-w-6xl flex-col overflow-hidden rounded-xl border border-slate-200 bg-white shadow-2xl dark:border-white/[0.08] dark:bg-[#020617]"
+            onClick={(e) => e.stopPropagation()}
+          >
             {/* HEADER */}
             <div className="flex shrink-0 items-center justify-between gap-3 border-b border-slate-200 px-4 py-3 dark:border-white/[0.08]">
               <div className="min-w-0">
@@ -283,21 +296,11 @@ export default function PrinterIncidentChart({
               </div>
 
               <div className="flex shrink-0 items-center gap-2">
-                {/* SEARCH */}
-                <div className="relative w-[220px] sm:w-[260px]">
-                  <Search
-                    size={14}
-                    className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 dark:text-white/30"
-                  />
-
-                  <input
-                    type="text"
-                    value={search}
-                    onChange={(e) => setSearch(e.target.value)}
-                    placeholder="Search..."
-                    className="h-9 w-full rounded-lg border border-slate-200 bg-white pl-8 pr-3 text-[12px] text-slate-700 outline-none transition focus:border-[#7094ff] focus:ring-2 focus:ring-[#7094ff]/20 dark:border-white/10 dark:bg-white/[0.04] dark:text-white/80"
-                  />
-                </div>
+                <ViewDeviceToolbar
+                  data={filteredRows}
+                  search={search}
+                  onSearchChange={setSearch}
+                />
 
                 {/* CLOSE */}
                 <button
@@ -351,7 +354,7 @@ export default function PrinterIncidentChart({
 
                     {/* TABLE BODY */}
                     <tbody>
-                      {loading && (
+                      {loading ? (
                         <tr>
                           <td
                             colSpan={incidentColumns.length}
@@ -362,16 +365,11 @@ export default function PrinterIncidentChart({
                                 size={25}
                                 className="animate-spin text-emerald-500"
                               />
-                              <span>
-                                Loading printer incidents...
-                              </span>
+                              <span>Loading printer incidents...</span>
                             </div>
                           </td>
                         </tr>
-                      )}
-
-                      {!loading &&
-                        paginatedRows.length > 0 &&
+                      ) : paginatedRows.length > 0 ? (
                         paginatedRows.map((row, index) => {
                           const rowKey =
                             row?.srNo ??
@@ -411,9 +409,8 @@ export default function PrinterIncidentChart({
                               </td>
                             </tr>
                           );
-                        })}
-
-                      {!loading && paginatedRows.length === 0 && (
+                        })
+                      ) : (
                         <tr>
                           <td
                             colSpan={incidentColumns.length}

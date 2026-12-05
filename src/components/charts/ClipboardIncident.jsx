@@ -1,3 +1,4 @@
+
 import React, { useEffect, useMemo, useState } from "react";
 import {
   ResponsiveContainer,
@@ -8,18 +9,18 @@ import {
   Tooltip,
 } from "recharts";
 import {
-  Search,
   X,
   ChevronLeft,
   ChevronRight,
 } from "lucide-react";
+
 import { dashboardService } from "../../services/dashboardService";
+import ViewDeviceToolbar from "../../pages/ViewDevice/ViewDeviceToolbar";
 
 // ======================================================
 // TABLE COLUMNS
 // ======================================================
 const incidentColumns = [
-  
   { accessor: "hostname", header: "HOSTNAME" },
   { accessor: "ipaddress", header: "IP ADDRESS" },
   { accessor: "keyword", header: "KEYWORD" },
@@ -46,10 +47,7 @@ const formatDateForDisplay = (isoDate) => {
 };
 
 // ======================================================
-// FALLBACK: derive date from point index.
-// Assumes data is ordered oldest -> newest, one point per
-// day, and the last point is today.
-// Best fix: add `date: "YYYY-MM-DD"` to each chart data item.
+// FALLBACK: derive date from point index
 // ======================================================
 const getDateFromIndex = (index, length) => {
   const d = new Date();
@@ -58,7 +56,7 @@ const getDateFromIndex = (index, length) => {
 };
 
 // ======================================================
-// CUSTOM TOOLTIP – with dark/light theme
+// CUSTOM TOOLTIP
 // ======================================================
 const CustomTooltip = ({ active, payload, isDark }) => {
   if (active && payload && payload.length) {
@@ -70,16 +68,21 @@ const CustomTooltip = ({ active, payload, isDark }) => {
             : "border-slate-200 bg-white text-slate-800"
         }`}
       >
-        <p className="text-sm font-medium">{payload[0]?.payload?.x}</p>
-        <p className={`mt-1 text-sm font-semibold ${isDark ? "text-emerald-400" : "text-emerald-600"}`}>
+        <p className="text-sm font-medium">
+          {payload[0]?.payload?.x}
+        </p>
+
+        <p
+          className={`mt-1 text-sm font-semibold ${
+            isDark ? "text-emerald-400" : "text-emerald-600"
+          }`}
+        >
           {payload[0]?.value}% usage
         </p>
-        {/* <p className={`mt-1 text-xs ${isDark ? "text-emerald-400/70" : "text-emerald-500"}`}>
-          Click to view details →
-        </p> */}
       </div>
     );
   }
+
   return null;
 };
 
@@ -99,11 +102,12 @@ export default function ClipboardIncident({
   const [isMounted, setIsMounted] = useState(false);
   const [isClosing, setIsClosing] = useState(false);
 
-  const [selectedDate, setSelectedDate] = useState(""); // YYYY-MM-DD
+  const [selectedDate, setSelectedDate] = useState("");
   const [search, setSearch] = useState("");
   const [modalData, setModalData] = useState([]);
   const [loading, setLoading] = useState(false);
   const [apiError, setApiError] = useState("");
+
   const pageSize = 10;
   const [currentPage, setCurrentPage] = useState(1);
 
@@ -120,6 +124,7 @@ export default function ClipboardIncident({
       document.body.style.position = "";
       document.body.style.width = "";
     }
+
     return () => {
       document.body.style.overflow = "";
       document.body.style.position = "";
@@ -137,7 +142,11 @@ export default function ClipboardIncident({
 
       const response = await dashboardService.getClipboardModal(date);
 
-      if (response && response.success === true && Array.isArray(response.data)) {
+      if (
+        response &&
+        response.success === true &&
+        Array.isArray(response.data)
+      ) {
         setModalData(response.data);
       } else {
         setModalData([]);
@@ -152,42 +161,49 @@ export default function ClipboardIncident({
   };
 
   // ====================================================
-  // OPEN MODAL (with clicked date)
+  // OPEN MODAL
   // ====================================================
   const openModal = async (date) => {
     if (!date) return;
+
     setSelectedDate(date);
     setSearch("");
     setCurrentPage(1);
     setModalData([]);
     setApiError("");
     setLoading(true);
+    setIsClosing(false);
     setIsMounted(true);
 
     await fetchClipboardData(date);
+
     requestAnimationFrame(() => setIsOpen(true));
   };
 
   // ====================================================
-  // CHART CLICK -> find clicked date
+  // CHART CLICK -> FIND CLICKED DATE
   // ====================================================
   const handleChartClick = (state) => {
     if (!state) return;
 
     let index = state.activeTooltipIndex;
 
-    // fallback for older recharts versions
     if (index === undefined || index === null) {
-      index = data.findIndex((d) => d.x === state.activeLabel);
+      index = data.findIndex(
+        (d) => d.x === state.activeLabel
+      );
     }
 
     index = Number(index);
+
     if (Number.isNaN(index) || index < 0) return;
 
     const point = data[index];
     if (!point) return;
 
-    const date = point.date || getDateFromIndex(index, data.length);
+    const date = 
+      point.date || getDateFromIndex(index, data.length);
+
     openModal(date);
   };
 
@@ -196,12 +212,16 @@ export default function ClipboardIncident({
   // ====================================================
   const closeModal = () => {
     if (!isOpen) return;
+
     setIsClosing(true);
     setIsOpen(false);
   };
 
-  const handleTransitionEnd = () => {
-    if (isClosing) {
+  const handleTransitionEnd = (event) => {
+    if (
+      event.target === event.currentTarget &&
+      isClosing
+    ) {
       setIsMounted(false);
       setIsClosing(false);
       setModalData([]);
@@ -217,10 +237,14 @@ export default function ClipboardIncident({
   // ====================================================
   const filteredRows = useMemo(() => {
     const term = search.trim().toLowerCase();
+
     if (!term) return modalData;
+
     return modalData.filter((row) =>
       incidentColumns.some((column) =>
-        String(row?.[column.accessor] ?? "").toLowerCase().includes(term)
+        String(row?.[column.accessor] ?? "")
+          .toLowerCase()
+          .includes(term)
       )
     );
   }, [modalData, search]);
@@ -232,14 +256,27 @@ export default function ClipboardIncident({
   // ====================================================
   // PAGINATION
   // ====================================================
-  const totalPages = Math.max(1, Math.ceil(filteredRows.length / pageSize));
+  const totalPages = Math.max(
+    1,
+    Math.ceil(filteredRows.length / pageSize)
+  );
+
   const safePage = Math.min(currentPage, totalPages);
+
   const paginatedRows = filteredRows.slice(
     (safePage - 1) * pageSize,
     safePage * pageSize
   );
-  const startRecord = filteredRows.length === 0 ? 0 : (safePage - 1) * pageSize + 1;
-  const endRecord = Math.min(safePage * pageSize, filteredRows.length);
+
+  const startRecord =
+    filteredRows.length === 0
+      ? 0
+      : (safePage - 1) * pageSize + 1;
+
+  const endRecord = Math.min(
+    safePage * pageSize,
+    filteredRows.length
+  );
 
   // ====================================================
   // RENDER
@@ -254,28 +291,53 @@ export default function ClipboardIncident({
           <span className="text-4xl font-bold text-slate-800 dark:text-white">
             {total}
           </span>
-          <span className="text-sm font-bold text-emerald-400">↑</span>
+
+          <span className="text-sm font-bold text-emerald-400">
+            ↑
+          </span>
         </div>
 
         <ResponsiveContainer width="100%" height={160}>
           <AreaChart
             data={data}
-            margin={{ top: 8, right: 8, left: -10, bottom: 0 }}
+            margin={{
+              top: 8,
+              right: 8,
+              left: -10,
+              bottom: 0,
+            }}
             onClick={handleChartClick}
             className="cursor-pointer"
           >
             <defs>
-              <linearGradient id="clipGrad" x1="0" y1="0" x2="0" y2="1">
+              <linearGradient
+                id="clipGrad"
+                x1="0"
+                y1="0"
+                x2="0"
+                y2="1"
+              >
                 <stop
                   offset="5%"
                   stopColor="#22c55e"
                   stopOpacity={isDark ? 0.35 : 0.18}
                 />
-                <stop offset="95%" stopColor="#22c55e" stopOpacity={0} />
+
+                <stop
+                  offset="95%"
+                  stopColor="#22c55e"
+                  stopOpacity={0}
+                />
               </linearGradient>
             </defs>
 
-            <XAxis dataKey="x" tick={axisStyle} axisLine={false} tickLine={false} />
+            <XAxis
+              dataKey="x"
+              tick={axisStyle}
+              axisLine={false}
+              tickLine={false}
+            />
+
             <YAxis
               tickFormatter={(value) => `${value}%`}
               tick={axisStyle}
@@ -283,7 +345,9 @@ export default function ClipboardIncident({
               tickLine={false}
             />
 
-            <Tooltip content={<CustomTooltip isDark={isDark} />} />
+            <Tooltip
+              content={<CustomTooltip isDark={isDark} />}
+            />
 
             <Area
               type="monotone"
@@ -291,8 +355,16 @@ export default function ClipboardIncident({
               stroke="#22c55e"
               fill="url(#clipGrad)"
               strokeWidth={3}
-              dot={{ r: 3, fill: "#22c55e", stroke: "#ffffff", strokeWidth: 2 }}
-              activeDot={{ r: 5, fill: "#22c55e" }}
+              dot={{
+                r: 3,
+                fill: "#22c55e",
+                stroke: "#ffffff",
+                strokeWidth: 2,
+              }}
+              activeDot={{
+                r: 5,
+                fill: "#22c55e",
+              }}
               name="%"
               animationDuration={800}
               animationEasing="ease-out"
@@ -302,13 +374,17 @@ export default function ClipboardIncident({
       </div>
 
       {/* ==================================================
-          MODAL – with smooth transitions
+          MODAL
       ================================================== */}
       {isMounted && (
         <div
           className={`fixed inset-0 z-[9999] flex items-center justify-center bg-slate-950/55 p-4 backdrop-blur-sm transition-opacity duration-300 ease-in-out ${
             isOpen ? "opacity-100" : "opacity-0"
-          } ${isOpen ? "pointer-events-auto" : "pointer-events-none"}`}
+          } ${
+            isOpen
+              ? "pointer-events-auto"
+              : "pointer-events-none"
+          }`}
           onTransitionEnd={handleTransitionEnd}
           onClick={(e) => {
             if (e.target === e.currentTarget) closeModal();
@@ -316,17 +392,20 @@ export default function ClipboardIncident({
         >
           <div
             className={`flex h-[80vh] w-full max-w-6xl flex-col overflow-hidden rounded-xl border border-slate-200 bg-white shadow-2xl transition-all duration-300 ease-in-out dark:border-white/[0.08] dark:bg-[#020617] ${
-              isOpen ? "scale-100 opacity-100" : "scale-95 opacity-0"
+              isOpen
+                ? "scale-100 opacity-100"
+                : "scale-95 opacity-0"
             }`}
             onClick={(e) => e.stopPropagation()}
           >
             {/* ==================================================
-                HEADER
+                HEADER WITH VIEW DEVICE TOOLBAR
             ================================================== */}
             <div className="flex shrink-0 items-center justify-between gap-3 border-b border-slate-200 px-4 py-3 dark:border-white/[0.08]">
               <div className="min-w-0">
                 <h2 className="truncate text-[15px] font-semibold text-slate-800 dark:text-white">
                   Clipboard Incident Details
+
                   <span className="ml-2 text-red-500 dark:text-red-400">
                     {formatDateForDisplay(selectedDate)}
                   </span>
@@ -334,20 +413,11 @@ export default function ClipboardIncident({
               </div>
 
               <div className="flex shrink-0 items-center gap-2">
-                {/* SEARCH */}
-                <div className="relative w-[220px] sm:w-[260px]">
-                  <Search
-                    size={14}
-                    className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 dark:text-white/30"
-                  />
-                  <input
-                    type="text"
-                    value={search}
-                    onChange={(e) => setSearch(e.target.value)}
-                    placeholder="Search..."
-                    className="h-9 w-full rounded-lg border border-slate-200 bg-white pl-8 pr-3 text-[12px] text-slate-700 outline-none transition focus:border-[#7094ff] focus:ring-2 focus:ring-[#7094ff]/20 dark:border-white/10 dark:bg-white/[0.04] dark:text-white/80"
-                  />
-                </div>
+                <ViewDeviceToolbar
+                  data={filteredRows}
+                  search={search}
+                  onSearchChange={setSearch}
+                />
 
                 {/* CLOSE BUTTON */}
                 <button
@@ -383,16 +453,25 @@ export default function ClipboardIncident({
                     <tbody>
                       {loading ? (
                         <tr>
-                          <td colSpan={incidentColumns.length} className="px-3 py-12 text-center text-slate-400 dark:text-white/40">
+                          <td
+                            colSpan={incidentColumns.length}
+                            className="px-3 py-12 text-center text-slate-400 dark:text-white/40"
+                          >
                             <div className="flex flex-col items-center gap-2">
                               <div className="h-6 w-6 animate-spin rounded-full border-2 border-slate-300 border-t-[#7094ff] dark:border-white/10 dark:border-t-[#7094ff]" />
-                              <span>Loading clipboard incidents...</span>
+
+                              <span>
+                                Loading clipboard incidents...
+                              </span>
                             </div>
                           </td>
                         </tr>
                       ) : apiError ? (
                         <tr>
-                          <td colSpan={incidentColumns.length} className="px-3 py-10 text-center text-red-500">
+                          <td
+                            colSpan={incidentColumns.length}
+                            className="px-3 py-10 text-center text-red-500"
+                          >
                             {apiError}
                           </td>
                         </tr>
@@ -405,15 +484,18 @@ export default function ClipboardIncident({
                             <td className="border-b border-slate-100 px-4 py-3 font-medium text-blue-600 dark:border-white/[0.05] dark:text-blue-400">
                               {row.hostname || "NA"}
                             </td>
+
                             <td className="border-b border-slate-100 px-4 py-3 font-medium text-sky-600 dark:border-white/[0.05] dark:text-sky-400">
                               {row.ipaddress || "NA"}
                             </td>
+
                             <td
                               className="max-w-[360px] truncate border-b border-slate-100 px-4 py-3 text-slate-700 dark:border-white/[0.05] dark:text-white/80"
                               title={row.keyword}
                             >
                               {row.keyword || "NA"}
                             </td>
+
                             <td className="border-b border-slate-100 px-4 py-3 text-slate-600 dark:border-white/[0.05] dark:text-white/60">
                               {row.branch || "NA"}
                             </td>
@@ -421,8 +503,12 @@ export default function ClipboardIncident({
                         ))
                       ) : (
                         <tr>
-                          <td colSpan={incidentColumns.length} className="px-3 py-10 text-center text-slate-400 dark:text-white/30">
-                            No clipboard incidents found for {formatDateForDisplay(selectedDate)}.
+                          <td
+                            colSpan={incidentColumns.length}
+                            className="px-3 py-10 text-center text-slate-400 dark:text-white/30"
+                          >
+                            No clipboard incidents found for{" "}
+                            {formatDateForDisplay(selectedDate)}.
                           </td>
                         </tr>
                       )}
@@ -436,14 +522,19 @@ export default function ClipboardIncident({
                 {!loading && modalData.length > 0 && (
                   <div className="flex shrink-0 flex-col gap-3 border-t border-slate-200 bg-slate-50 px-4 py-3 dark:border-white/[0.08] dark:bg-white/[0.02] sm:flex-row sm:items-center sm:justify-between">
                     <span className="text-[12px] text-slate-500 dark:text-white/40">
-                       Showing {startRecord}-{endRecord} of {filteredRows.length}
+                      Showing {startRecord}-{endRecord} of{" "}
+                      {filteredRows.length}
                     </span>
 
                     <div className="flex items-center gap-2">
                       <button
                         type="button"
                         disabled={safePage === 1 || loading}
-                        onClick={() => setCurrentPage((prev) => Math.max(1, prev - 1))}
+                        onClick={() =>
+                          setCurrentPage((prev) =>
+                            Math.max(1, prev - 1)
+                          )
+                        }
                         className="inline-flex h-8 items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 text-[12px] font-medium text-slate-700 transition hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-50 dark:border-white/10 dark:bg-white/[0.04] dark:text-white/70 dark:hover:bg-white/[0.08]"
                       >
                         <ChevronLeft size={14} />
@@ -456,8 +547,14 @@ export default function ClipboardIncident({
 
                       <button
                         type="button"
-                        disabled={safePage === totalPages || loading}
-                        onClick={() => setCurrentPage((prev) => Math.min(totalPages, prev + 1))}
+                        disabled={
+                          safePage === totalPages || loading
+                        }
+                        onClick={() =>
+                          setCurrentPage((prev) =>
+                            Math.min(totalPages, prev + 1)
+                          )
+                        }
                         className="inline-flex h-8 items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 text-[12px] font-medium text-slate-700 transition hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-50 dark:border-white/10 dark:bg-white/[0.04] dark:text-white/70 dark:hover:bg-white/[0.08]"
                       >
                         Next

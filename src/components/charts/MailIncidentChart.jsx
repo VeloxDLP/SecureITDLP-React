@@ -1,3 +1,4 @@
+
 import React, { useEffect, useMemo, useState } from "react";
 import {
   ResponsiveContainer,
@@ -8,7 +9,6 @@ import {
   CartesianGrid,
 } from "recharts";
 import {
-  Search,
   X,
   ChevronLeft,
   ChevronRight,
@@ -16,6 +16,7 @@ import {
 } from "lucide-react";
 
 import { dashboardService } from "../../services/dashboardService";
+import ViewDeviceToolbar from "../../pages/ViewDevice/ViewDeviceToolbar";
 
 // ======================================================
 // MODAL COLUMNS
@@ -36,30 +37,29 @@ const formatDateForApi = (dateValue) => {
 
   const value = String(dateValue).trim();
 
-  // Already DD-MM-YYYY
   if (/^\d{2}-\d{2}-\d{4}$/.test(value)) return value;
 
-  // YYYY-MM-DD
   if (/^\d{4}-\d{2}-\d{2}$/.test(value)) {
     const [year, month, day] = value.split("-");
     return `${day}-${month}-${year}`;
   }
 
-  // ISO date
   if (value.includes("T")) {
     const datePart = value.split("T")[0];
+
     if (/^\d{4}-\d{2}-\d{2}$/.test(datePart)) {
       const [year, month, day] = datePart.split("-");
       return `${day}-${month}-${year}`;
     }
   }
 
-  // Normal Date parsing
   const parsed = new Date(value);
+
   if (!Number.isNaN(parsed.getTime())) {
     const day = String(parsed.getDate()).padStart(2, "0");
     const month = String(parsed.getMonth() + 1).padStart(2, "0");
     const year = parsed.getFullYear();
+
     return `${day}-${month}-${year}`;
   }
 
@@ -98,7 +98,7 @@ const extractApiRows = (response) => {
 };
 
 // ======================================================
-// CUSTOM TOOLTIP (with dark/light theme)
+// CUSTOM TOOLTIP
 // ======================================================
 const CustomTooltip = ({ active, payload, label, isDark }) => {
   if (active && payload && payload.length) {
@@ -113,12 +113,17 @@ const CustomTooltip = ({ active, payload, label, isDark }) => {
         <p className="text-xs font-medium">
           Date: {formatDisplayDate(label)}
         </p>
+
         <p className="text-xs text-slate-500 dark:text-white/60">
-          Incidents: <span className="font-semibold">{payload[0].value}</span>
+          Incidents:{" "}
+          <span className="font-semibold">
+            {payload[0].value}
+          </span>
         </p>
       </div>
     );
   }
+
   return null;
 };
 
@@ -143,6 +148,7 @@ export default function MailIncidentChart({
   const [error, setError] = useState("");
   const [search, setSearch] = useState("");
   const [currentPage, setCurrentPage] = useState(1);
+
   const pageSize = 10;
 
   // ====================================================
@@ -150,6 +156,7 @@ export default function MailIncidentChart({
   // ====================================================
   const chartData = useMemo(() => {
     if (!Array.isArray(data)) return [];
+
     return data.map((item) => ({
       ...item,
       date: item?.date,
@@ -161,7 +168,10 @@ export default function MailIncidentChart({
   // TOTAL INCIDENTS
   // ====================================================
   const totalIncidents = useMemo(() => {
-    return chartData.reduce((sum, item) => sum + Number(item?.v || 0), 0);
+    return chartData.reduce(
+      (sum, item) => sum + Number(item?.v || 0),
+      0
+    );
   }, [chartData]);
 
   // ====================================================
@@ -176,25 +186,32 @@ export default function MailIncidentChart({
     setModalData([]);
     setError("");
     setLoading(true);
-    setIsMounted(true); // mount modal
+    setIsMounted(true);
 
     try {
-      const response = await dashboardService.getMailIncidentData(clickedDate);
+      const response =
+        await dashboardService.getMailIncidentData(clickedDate);
+
       const rows = extractApiRows(response);
+
       setModalData(rows);
+
       if (rows.length === 0) {
         setError("No mail incidents found for this date.");
       }
     } catch (err) {
       console.error("Mail incident modal API error:", err);
+
       const message =
         err?.response?.data?.message ||
         err?.message ||
         "Failed to load mail incident data.";
+
       setError(message);
       setModalData([]);
     } finally {
       setLoading(false);
+
       requestAnimationFrame(() => setIsOpen(true));
     }
   };
@@ -203,11 +220,14 @@ export default function MailIncidentChart({
   // BAR CLICK
   // ====================================================
   const handleBarClick = (entry) => {
-    const clickedDate = entry?.payload?.date || entry?.date;
+    const clickedDate =
+      entry?.payload?.date || entry?.date;
+
     if (!clickedDate) {
       console.warn("No date found in clicked bar:", entry);
       return;
     }
+
     handleDateClick(clickedDate);
   };
 
@@ -216,12 +236,16 @@ export default function MailIncidentChart({
   // ====================================================
   const closeModal = () => {
     if (!isOpen) return;
+
     setIsClosing(true);
     setIsOpen(false);
   };
 
-  const handleTransitionEnd = () => {
-    if (isClosing) {
+  const handleTransitionEnd = (event) => {
+    if (
+      event.target === event.currentTarget &&
+      isClosing
+    ) {
       setIsMounted(false);
       setIsClosing(false);
       setModalData([]);
@@ -233,14 +257,18 @@ export default function MailIncidentChart({
   };
 
   // ====================================================
-  // SEARCH
+  // SEARCH FILTER
   // ====================================================
   const filteredRows = useMemo(() => {
     const term = search.trim().toLowerCase();
+
     if (!term) return modalData;
+
     return modalData.filter((row) =>
       incidentColumns.some((column) =>
-        String(row?.[column.accessor] ?? "").toLowerCase().includes(term)
+        String(row?.[column.accessor] ?? "")
+          .toLowerCase()
+          .includes(term)
       )
     );
   }, [modalData, search]);
@@ -252,14 +280,27 @@ export default function MailIncidentChart({
   // ====================================================
   // PAGINATION
   // ====================================================
-  const totalPages = Math.max(1, Math.ceil(filteredRows.length / pageSize));
+  const totalPages = Math.max(
+    1,
+    Math.ceil(filteredRows.length / pageSize)
+  );
+
   const safePage = Math.min(currentPage, totalPages);
+
   const paginatedRows = filteredRows.slice(
     (safePage - 1) * pageSize,
     safePage * pageSize
   );
-  const startRecord = filteredRows.length === 0 ? 0 : (safePage - 1) * pageSize + 1;
-  const endRecord = Math.min(safePage * pageSize, filteredRows.length);
+
+  const startRecord =
+    filteredRows.length === 0
+      ? 0
+      : (safePage - 1) * pageSize + 1;
+
+  const endRecord = Math.min(
+    safePage * pageSize,
+    filteredRows.length
+  );
 
   // ====================================================
   // LOCK BODY SCROLL
@@ -274,6 +315,7 @@ export default function MailIncidentChart({
       document.body.style.position = "";
       document.body.style.width = "";
     }
+
     return () => {
       document.body.style.overflow = "";
       document.body.style.position = "";
@@ -287,94 +329,94 @@ export default function MailIncidentChart({
   return (
     <>
       {/* ==================================================
-          MAIL INCIDENT CARD
+          MAIL INCIDENT CARD CONTENT
       ================================================== */}
-    {/* ==================================================
-    MAIL INCIDENT CARD CONTENT
-================================================== */}
-<div className="flex w-full min-w-0 items-center gap-4">
+      <div className="flex w-full min-w-0 items-center gap-4">
+        {/* TOTAL INCIDENTS */}
+        <div className="flex w-auto shrink-0 flex-col">
+          <p className="text-lg leading-6 text-slate-700 dark:text-white">
+            Total Incidents
+          </p>
 
-  {/* TOTAL INCIDENTS */}
-<div className="w-auto shrink-0 flex flex-col">
-  <p className="text-lg leading-6 text-slate-700 dark:text-white">
-    Total Incidents
-  </p>
+          <h1 className="text-2xl font-light leading-7 text-slate-800 dark:text-white">
+            {totalIncidents}
+          </h1>
+        </div>
 
-  <h1 className="text-2xl font-light leading-7 text-slate-800 dark:text-white">
-    {totalIncidents}
-  </h1>
-</div>
+        {/* RESPONSIVE CHART */}
+        <div className="h-[100px] min-w-0 flex-1">
+          <ResponsiveContainer width="100%" height="100%">
+            <BarChart
+              data={chartData}
+              width={undefined}
+              height={undefined}
+              margin={{
+                top: 8,
+                right: 8,
+                left: 0,
+                bottom: 0,
+              }}
+            >
+              <CartesianGrid
+                vertical={false}
+                stroke={
+                  isDark
+                    ? "rgba(255,255,255,0.06)"
+                    : "rgba(15,23,42,0.08)"
+                }
+              />
 
-  {/* RESPONSIVE CHART */}
-  <div className="h-[100px] min-w-0 flex-1">
-    <ResponsiveContainer width="100%" height="100%">
-      <BarChart
-        data={chartData}
-        width={undefined}
-        height={undefined}
-        margin={{
-          top: 8,
-          right: 8,
-          left: 0,
-          bottom: 0,
-        }}
-      >
-        <CartesianGrid
-          vertical={false}
-          stroke={
-            isDark
-              ? "rgba(255,255,255,0.06)"
-              : "rgba(15,23,42,0.08)"
-          }
-        />
+              <XAxis
+                dataKey="date"
+                tickFormatter={(value) =>
+                  formatDisplayDate(value).slice(0, 5)
+                }
+                tick={{
+                  fontSize: 9,
+                  fill: isDark
+                    ? "rgba(255,255,255,0.45)"
+                    : "rgba(15,23,42,0.55)",
+                }}
+                axisLine={false}
+                tickLine={false}
+                interval="preserveStartEnd"
+                padding={{ left: 2, right: 2 }}
+              />
 
-        <XAxis
-          dataKey="date"
-          tickFormatter={(value) =>
-            formatDisplayDate(value).slice(0, 5)
-          }
-          tick={{
-            fontSize: 9,
-            fill: isDark
-              ? "rgba(255,255,255,0.45)"
-              : "rgba(15,23,42,0.55)",
-          }}
-          axisLine={false}
-          tickLine={false}
-          interval="preserveStartEnd"
-          padding={{ left: 2, right: 2 }}
-        />
+              <Tooltip
+                content={<CustomTooltip isDark={isDark} />}
+                cursor={{
+                  fill: isDark
+                    ? "rgba(255,255,255,0.04)"
+                    : "rgba(112,148,255,0.05)",
+                }}
+              />
 
-        <Tooltip
-          content={<CustomTooltip isDark={isDark} />}
-          cursor={{
-            fill: isDark
-              ? "rgba(255,255,255,0.04)"
-              : "rgba(112,148,255,0.05)",
-          }}
-        />
-
-        <Bar
-          dataKey="v"
-          fill="#7586ff"
-          radius={[8, 8, 0, 0]}
-          barSize={14}
-          className="cursor-pointer"
-          onClick={handleBarClick}
-        />
-      </BarChart>
-    </ResponsiveContainer>
-  </div>
-</div>
+              <Bar
+                dataKey="v"
+                fill="#7586ff"
+                radius={[8, 8, 0, 0]}
+                barSize={14}
+                className="cursor-pointer"
+                onClick={handleBarClick}
+              />
+            </BarChart>
+          </ResponsiveContainer>
+        </div>
+      </div>
 
       {/* ==================================================
-          MODAL – with smooth transitions
+          MODAL
       ================================================== */}
       {isMounted && (
         <div
           className={`fixed inset-0 z-[9999] flex items-center justify-center bg-slate-950/55 p-4 backdrop-blur-sm transition-opacity duration-300 ease-in-out ${
             isOpen ? "opacity-100" : "opacity-0"
-          } ${isOpen ? "pointer-events-auto" : "pointer-events-none"}`}
+          } ${
+            isOpen
+              ? "pointer-events-auto"
+              : "pointer-events-none"
+          }`}
           onTransitionEnd={handleTransitionEnd}
           onClick={(e) => {
             if (e.target === e.currentTarget) closeModal();
@@ -382,39 +424,36 @@ export default function MailIncidentChart({
         >
           <div
             className={`flex h-[80vh] w-full max-w-6xl flex-col overflow-hidden rounded-xl border border-slate-200 bg-white shadow-2xl transition-all duration-300 ease-in-out dark:border-white/[0.08] dark:bg-[#020617] ${
-              isOpen ? "scale-100 opacity-100" : "scale-95 opacity-0"
+              isOpen
+                ? "scale-100 opacity-100"
+                : "scale-95 opacity-0"
             }`}
             onClick={(e) => e.stopPropagation()}
           >
-            {/* HEADER */}
+            {/* ==================================================
+                HEADER WITH VIEW DEVICE TOOLBAR
+            ================================================== */}
             <div className="flex shrink-0 items-center justify-between gap-3 border-b border-slate-200 px-4 py-3 dark:border-white/[0.08]">
               <div className="min-w-0">
                 <h2 className="truncate text-[15px] font-semibold text-slate-800 dark:text-white">
                   Mail Incident Details
+
                   <span className="ml-2 text-indigo-600 dark:text-indigo-400">
                     {selectedDate}
                   </span>
                 </h2>
+
                 <p className="mt-1 text-[11px] text-slate-400 dark:text-white/40">
                   Showing mail incidents only for the selected date
                 </p>
               </div>
 
               <div className="flex shrink-0 items-center gap-2">
-                <div className="relative w-[220px] sm:w-[260px]">
-                  <Search
-                    size={14}
-                    className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 dark:text-white/30"
-                  />
-                  <input
-                    type="text"
-                    value={search}
-                    onChange={(e) => setSearch(e.target.value)}
-                    placeholder="Search..."
-                    disabled={loading}
-                    className="h-9 w-full rounded-lg border border-slate-200 bg-white pl-8 pr-3 text-[12px] text-slate-700 outline-none transition focus:border-[#7094ff] focus:ring-2 focus:ring-[#7094ff]/20 disabled:cursor-not-allowed disabled:opacity-50 dark:border-white/10 dark:bg-white/[0.04] dark:text-white/80"
-                  />
-                </div>
+                <ViewDeviceToolbar
+                  data={filteredRows}
+                  search={search}
+                  onSearchChange={setSearch}
+                />
 
                 <button
                   type="button"
@@ -426,12 +465,18 @@ export default function MailIncidentChart({
               </div>
             </div>
 
-            {/* TABLE AREA */}
+            {/* ==================================================
+                TABLE AREA
+            ================================================== */}
             <div className="min-h-0 flex-1 overflow-hidden p-4">
               <div className="flex h-full min-h-0 flex-col overflow-hidden rounded-xl border border-slate-200 dark:border-white/[0.08]">
                 {loading ? (
                   <div className="flex flex-1 flex-col items-center justify-center gap-3">
-                    <Loader2 size={30} className="animate-spin text-indigo-500" />
+                    <Loader2
+                      size={30}
+                      className="animate-spin text-indigo-500"
+                    />
+
                     <p className="text-sm text-slate-500 dark:text-white/50">
                       Loading mail incidents for{" "}
                       <span className="font-medium text-indigo-500">
@@ -445,6 +490,7 @@ export default function MailIncidentChart({
                     <p className="text-sm font-medium text-slate-500 dark:text-white/50">
                       {error}
                     </p>
+
                     <p className="text-xs text-slate-400 dark:text-white/30">
                       No records available for {selectedDate}
                     </p>
@@ -464,6 +510,7 @@ export default function MailIncidentChart({
                           ))}
                         </tr>
                       </thead>
+
                       <tbody>
                         {paginatedRows.length > 0 ? (
                           paginatedRows.map((row, index) => (
@@ -476,20 +523,24 @@ export default function MailIncidentChart({
                                   {row?.sender || "NA"}
                                 </span>
                               </td>
+
                               <td className="max-w-[260px] truncate border-b border-slate-100 px-4 py-3 text-sky-600 dark:border-white/[0.05] dark:text-sky-400">
                                 <span title={row?.receiver || "NA"}>
                                   {row?.receiver || "NA"}
                                 </span>
                               </td>
+
                               <td className="border-b border-slate-100 px-4 py-3 font-medium text-slate-700 dark:border-white/[0.05] dark:text-white/80">
                                 {row?.hostName || "NA"}
                               </td>
+
                               <td
                                 className="max-w-[240px] truncate border-b border-slate-100 px-4 py-3 text-slate-500 dark:border-white/[0.05] dark:text-white/50"
                                 title={row?.attachments || "NA"}
                               >
                                 {row?.attachments || "NA"}
                               </td>
+
                               <td
                                 className="max-w-[300px] truncate border-b border-slate-100 px-4 py-3 font-medium text-indigo-600 dark:border-white/[0.05] dark:text-indigo-400"
                                 title={row?.subject || "NA"}
@@ -500,7 +551,10 @@ export default function MailIncidentChart({
                           ))
                         ) : (
                           <tr>
-                            <td colSpan={incidentColumns.length} className="px-3 py-10 text-center text-slate-400 dark:text-white/30">
+                            <td
+                              colSpan={incidentColumns.length}
+                              className="px-3 py-10 text-center text-slate-400 dark:text-white/30"
+                            >
                               No records found for {selectedDate}
                             </td>
                           </tr>
@@ -510,29 +564,43 @@ export default function MailIncidentChart({
                   </div>
                 )}
 
-                {/* PAGINATION */}
+                {/* ==================================================
+                    PAGINATION
+                ================================================== */}
                 {!loading && modalData.length > 0 && (
                   <div className="flex shrink-0 flex-col gap-3 border-t border-slate-200 bg-slate-50 px-4 py-3 dark:border-white/[0.08] dark:bg-white/[0.02] sm:flex-row sm:items-center sm:justify-between">
                     <span className="text-[12px] text-slate-500 dark:text-white/40">
-                      Showing {startRecord}-{endRecord} of {filteredRows.length}
+                      Showing {startRecord}-{endRecord} of{" "}
+                      {filteredRows.length}
                     </span>
+
                     <div className="flex items-center gap-2">
                       <button
                         type="button"
                         disabled={safePage === 1}
-                        onClick={() => setCurrentPage((prev) => Math.max(1, prev - 1))}
+                        onClick={() =>
+                          setCurrentPage((prev) =>
+                            Math.max(1, prev - 1)
+                          )
+                        }
                         className="inline-flex h-8 items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 text-[12px] font-medium text-slate-700 transition hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-50 dark:border-white/10 dark:bg-white/[0.04] dark:text-white/70 dark:hover:bg-white/[0.08]"
                       >
                         <ChevronLeft size={14} />
                         Prev
                       </button>
+
                       <span className="rounded-lg bg-white px-3 py-1.5 text-[12px] font-semibold text-slate-700 ring-1 ring-slate-200 dark:bg-white/[0.06] dark:text-white/80 dark:ring-white/10">
                         {safePage} / {totalPages}
                       </span>
+
                       <button
                         type="button"
                         disabled={safePage === totalPages}
-                        onClick={() => setCurrentPage((prev) => Math.min(totalPages, prev + 1))}
+                        onClick={() =>
+                          setCurrentPage((prev) =>
+                            Math.min(totalPages, prev + 1)
+                          )
+                        }
                         className="inline-flex h-8 items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 text-[12px] font-medium text-slate-700 transition hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-50 dark:border-white/10 dark:bg-white/[0.04] dark:text-white/70 dark:hover:bg-white/[0.08]"
                       >
                         Next
