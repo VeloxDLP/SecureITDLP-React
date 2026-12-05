@@ -157,14 +157,6 @@ const NAV = [
     ],
   },
 
-
-  {
-    label: 'OS Dashboard',
-    icon: Network,
-    path: '/OSDashboard',
-    scope: '/OSDashboard',
-  },
-
   {
     label: 'Self Protection',
     icon: ShieldCheck,
