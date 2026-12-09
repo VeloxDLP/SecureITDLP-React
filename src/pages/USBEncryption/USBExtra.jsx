@@ -505,6 +505,13 @@ function AddForm({ branches, onAdd }) {
   const [usbVidError, setUsbVidError] = useState("");
 
   const isTracking = trackedEventIds.length > 0;
+  const trackerRef = useRef(null);
+
+  useEffect(() => {
+    if (isTracking) {
+      trackerRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+  }, [isTracking]);
 
   const branchOptions = (branches || [])
     .map((branch) => {
@@ -620,88 +627,33 @@ function AddForm({ branches, onAdd }) {
     setSubmitted(false);
   };
 
-  /* SAVE USB VID DETAILS AND SUBMIT USB POLICY */
+  /* SUBMIT USB BULK POLICY → POLICY STATUS TRACKER */
   const handleSubmit = async () => {
     setSubmitted(true);
 
     if (!isValid || isTracking || isSaving) return;
 
+    const payload = {
+      branch: form.branch,
+      devices: selectedDevices,
+      mode: form.mode,
+      usbVids: form.mode === "Prevent" ? usbVids : [],
+    };
+
+    console.log("USB Bulk Upload payload :", payload);
+
     setIsSaving(true);
 
     try {
-      const usbVidList = form.mode === "Prevent" ? usbVids.join(",") : "";
-
-      const selectedDevicePayloads = selectedDevices.map((selectedValue) => {
-        const selectedText = String(selectedValue);
-
-        const matchedDevice = (fetchedDevices || []).find((device) => {
-          if (typeof device === "string" || typeof device === "number") {
-            return String(device) === selectedText;
-          }
-
-          return [
-            device.ipAddress,
-            device.deviceIp,
-            device.ip,
-            device.deviceName,
-            device.hostName,
-            device.device,
-            device.pcName,
-            device.computerName,
-          ].some((value) => value != null && String(value) === selectedText);
-        });
-
-        const isObject = matchedDevice && typeof matchedDevice === "object";
-
-        return {
-          branchName: form.branch,
-          ipAddress: isObject
-            ? matchedDevice.ipAddress ||
-              matchedDevice.deviceIp ||
-              matchedDevice.ip ||
-              selectedText
-            : selectedText,
-          usbMode: form.mode.toUpperCase(),
-          usbVidList,
-          deviceName: isObject
-            ? matchedDevice.deviceName ||
-              matchedDevice.hostName ||
-              matchedDevice.device ||
-              matchedDevice.pcName ||
-              matchedDevice.computerName ||
-              selectedText
-            : selectedText,
-        };
-      });
-
-      const saveResponses = await Promise.all(
-        selectedDevicePayloads.map((payload) =>
-          dashboardService.addUsbBulkUpload(payload)
-        )
-      );
-
-      const failedSave = saveResponses.find(
-        (result) => !result || result.success !== true
-      );
-
-      if (failedSave) {
-        throw new Error(failedSave.message || "USB VID details could not be saved");
-      }
-
-      // Existing ATS USB policy API call is retained.
-      const response = await dashboardService.addUSBPolicy({
-        branch: form.branch,
-        devices: selectedDevices,
-        mode: form.mode,
-        usbVids: form.mode === "Prevent" ? usbVids : [],
-      });
+      const response = await dashboardService.addUsbBulkUpload(payload);
 
       const body = response?.data;
-
       const eventIds = Array.isArray(body)
         ? body
         : Array.isArray(body?.data)
         ? body.data
+        : Array.isArray(response)
+        ? response
         : [];
 
       if (eventIds.length > 0) {
@@ -710,23 +662,20 @@ function AddForm({ branches, onAdd }) {
         await showAlert({
           icon: "error",
           title: "Policy Failed",
-          text:
-            body?.message ||
-            response?.message ||
-            "USB VID details were saved, but the USB policy could not be sent",
+          text: response?.message || "Error sending policy",
           confirmButtonText: "Cancel",
         });
       }
     } catch (error) {
-      console.error("Error saving USB VID details / adding USB policy:", error);
+      console.error("Error adding USB bulk policy:", error);
 
       await showAlert({
         icon: "error",
-        title: "Submit Failed",
+        title: "Policy Failed",
         text:
           error?.response?.data?.message ||
           error?.message ||
-          "Failed to save USB VID details or send USB policy",
+          "Error sending policy",
         confirmButtonText: "Cancel",
       });
     } finally {
@@ -897,7 +846,12 @@ function AddForm({ branches, onAdd }) {
         </div>
 
         <div className="flex items-center justify-end gap-3">
-          <GlassButton onClick={handleReset} variant="default" className="px-4 py-2">
+          <GlassButton
+            onClick={handleReset}
+            disabled={isTracking || isSaving}
+            variant="default"
+            className="px-4 py-2"
+          >
             <RotateCcw size={13} />
             Reset
           </GlassButton>
@@ -915,9 +869,17 @@ function AddForm({ branches, onAdd }) {
       </GlassCard>
 
       {isTracking && (
-        <div className="mb-5">
+        <div
+          ref={trackerRef}
+          className="mb-5 scroll-mt-5"
+          style={{
+            boxShadow: isDark
+              ? "0 4px 24px rgba(0,0,0,0.5)"
+              : "0 2px 16px rgba(0,0,0,0.08)",
+          }}
+        >
           <PolicyStatusTracker
-            title="USB Policy"
+            title="USB Bulk VID Policy"
             eventIds={trackedEventIds}
             onClose={handleTrackerClose}
           />
