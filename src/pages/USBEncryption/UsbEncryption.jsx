@@ -1,3 +1,4 @@
+
 import React, { useState, useRef, useEffect } from "react";
 import {
   Lock,
@@ -7,78 +8,14 @@ import {
   Check,
   AlertTriangle,
   ShieldCheck,
-  Trash2,
   Search,
   ChevronDown,
-  X,
 } from "lucide-react";
 
 import { useTheme } from "../../context/ThemeContext";
 import { alert as showAlert } from "../../components/ui/AlertModal";
 import { dashboardService } from "../../services/dashboardService";
 import PolicyStatusTracker from "../PolicyStatusTracker/PolicyStatusTracker";
-
-/* =========================================================
-   STATIC POLICIES - VIEW ONLY
-========================================================= */
-
-const STATIC_USB_POLICIES = [
-  {
-    id: "static-1",
-    branchName: "Mumbai",
-    ipAddress: "192.168.1.101",
-    deviceName: "DESKTOP-001",
-    encryption: "Enable",
-  },
-  {
-    id: "static-2",
-    branchName: "Delhi",
-    ipAddress: "192.168.1.102",
-    deviceName: "DESKTOP-002",
-    encryption: "Disable",
-  },
-  {
-    id: "static-3",
-    branchName: "Pune",
-    ipAddress: "192.168.1.103",
-    deviceName: "DESKTOP-003",
-    encryption: "Enable",
-  },
-
-    {
-    id: "static-3",
-    branchName: "Pune",
-    ipAddress: "192.168.1.103",
-    deviceName: "DESKTOP-003",
-    encryption: "Enable",
-  },
-
-    {
-    id: "static-3",
-    branchName: "Pune",
-    ipAddress: "192.168.1.103",
-    deviceName: "DESKTOP-003",
-    encryption: "Enable",
-  },
-
-    {
-    id: "static-3",
-    branchName: "Pune",
-    ipAddress: "192.168.1.103",
-    deviceName: "DESKTOP-003",
-    encryption: "Enable",
-  },
-
-    {
-    id: "static-3",
-    branchName: "Pune",
-    ipAddress: "192.168.1.103",
-    deviceName: "DESKTOP-003",
-    encryption: "Enable",
-  },
-
-  
-];
 
 /* =========================================================
    STATUS PILL
@@ -97,7 +34,9 @@ function StatusPill({ status }) {
       : "text-slate-400 border-slate-500/40 bg-slate-500/[0.08]";
 
   return (
-    <span className={`shrink-0 px-2 py-[1px] rounded-md text-[10px] font-bold uppercase tracking-wide border ${styles}`}>
+    <span
+      className={`shrink-0 px-2 py-[1px] rounded-md text-[10px] font-bold uppercase tracking-wide border ${styles}`}
+    >
       {status}
     </span>
   );
@@ -186,8 +125,14 @@ function MultiSelectDropdown({
         disabled={disabled}
         onClick={() => !disabled && setOpen((prev) => !prev)}
         className={`w-full min-h-[42px] flex items-center justify-between px-3 py-2.5 rounded-xl text-[13px] text-left border transition-all disabled:opacity-40 disabled:cursor-not-allowed
-          ${isDark ? "bg-[#111827] border-[#334155] text-slate-200" : "bg-white border-slate-300 text-slate-800"}
-          ${open ? "ring-2 ring-[#7094ff]/20 border-[#7094ff]/60" : ""}`}
+          ${
+            isDark
+              ? "bg-[#111827] border-[#334155] text-slate-200"
+              : "bg-white border-slate-300 text-slate-800"
+          }
+          ${
+            open ? "ring-2 ring-[#7094ff]/20 border-[#7094ff]/60" : ""
+          }`}
       >
         <span className={values.length ? "" : "text-slate-400"}>
           {values.length
@@ -202,9 +147,13 @@ function MultiSelectDropdown({
       </button>
 
       {open && (
-        <div className={`absolute top-full left-0 right-0 mt-1.5 z-[200] rounded-xl border overflow-hidden shadow-xl ${
-          isDark ? "bg-[#111827] border-[#334155]" : "bg-white border-slate-200"
-        }`}>
+        <div
+          className={`absolute top-full left-0 right-0 mt-1.5 z-[200] rounded-xl border overflow-hidden shadow-xl ${
+            isDark
+              ? "bg-[#111827] border-[#334155]"
+              : "bg-white border-slate-200"
+          }`}
+        >
           {searchable && (
             <div className="px-3 py-2 border-b border-slate-500/10">
               <input
@@ -291,9 +240,7 @@ function Dropdown({
   const containerRef = useRef(null);
 
   const normalized = options.map((o) =>
-    typeof o === "string"
-      ? { value: o, label: o }
-      : { ...o }
+    typeof o === "string" ? { value: o, label: o } : { ...o }
   );
 
   const filtered =
@@ -350,9 +297,13 @@ function Dropdown({
       </button>
 
       {open && (
-        <div className={`absolute top-full left-0 right-0 mt-1.5 z-[200] rounded-xl border overflow-hidden shadow-xl ${
-          isDark ? "bg-[#111827] border-white/10" : "bg-white border-slate-200"
-        }`}>
+        <div
+          className={`absolute top-full left-0 right-0 mt-1.5 z-[200] rounded-xl border overflow-hidden shadow-xl ${
+            isDark
+              ? "bg-[#111827] border-white/10"
+              : "bg-white border-slate-200"
+          }`}
+        >
           {searchable && (
             <div className="p-2">
               <input
@@ -479,14 +430,18 @@ function Badge({ mode }) {
 
   if (normalMode === "enable" || normalMode === "enabled") {
     return (
-      <span className={`${base} bg-emerald-500/10 text-emerald-500 border-emerald-500/20`}>
+      <span
+        className={`${base} bg-emerald-500/10 text-emerald-500 border-emerald-500/20`}
+      >
         <Check size={10} /> Enabled
       </span>
     );
   }
 
   return (
-    <span className={`${base} bg-rose-500/10 text-rose-500 border-rose-500/20`}>
+    <span
+      className={`${base} bg-rose-500/10 text-rose-500 border-rose-500/20`}
+    >
       <AlertTriangle size={10} /> Disabled
     </span>
   );
@@ -494,8 +449,6 @@ function Badge({ mode }) {
 
 /* =========================================================
    ADD POLICY FORM
-   - "Enable"  → branch + ≥1 device + password required → Submit ENABLED
-   - "Disable" → Submit DISABLED
 ========================================================= */
 
 function AddForm({ branches, onAdd }) {
@@ -518,7 +471,10 @@ function AddForm({ branches, onAdd }) {
 
   useEffect(() => {
     if (isTracking) {
-      trackerRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+      trackerRef.current?.scrollIntoView({
+        behavior: "smooth",
+        block: "start",
+      });
     }
   }, [isTracking]);
 
@@ -529,6 +485,7 @@ function AddForm({ branches, onAdd }) {
       if (typeof b === "string" || typeof b === "number") {
         return { value: String(b), label: String(b) };
       }
+
       const value = b.branchName || b.name || b.branch || "";
       return { value, label: value };
     })
@@ -539,6 +496,7 @@ function AddForm({ branches, onAdd }) {
       if (typeof d === "string" || typeof d === "number") {
         return { value: String(d), label: String(d) };
       }
+
       const value =
         d.ipAddress ||
         d.deviceName ||
@@ -547,6 +505,7 @@ function AddForm({ branches, onAdd }) {
         d.pcName ||
         d.computerName ||
         "";
+
       return {
         value,
         label: value,
@@ -560,39 +519,31 @@ function AddForm({ branches, onAdd }) {
     { value: "Disable", label: "Disable" },
   ];
 
-  /* ---------------------------------------------------------
-     VALIDATION
-     - "Enable"  → branch + ≥1 device + password → Submit ENABLED
-     - "Disable" → never valid → Submit DISABLED
-     - ""        → invalid
-  --------------------------------------------------------- */
-const isValid =
-  form.encryption === "Disable" ||
-  (
-    isEnabled &&
-    !!form.branch &&
-    selectedDevices.length > 0 &&
-    form.password.trim() !== ""
-  );
+  const isValid =
+    form.encryption === "Disable" ||
+    (isEnabled &&
+      !!form.branch &&
+      selectedDevices.length > 0 &&
+      form.password.trim() !== "");
 
   const handleEncryptionChange = (val) => {
-  if (val === "Disable") {
-    setForm({
-      encryption: val,
-      branch: "",
-      password: "",
-    });
+    if (val === "Disable") {
+      setForm({
+        encryption: val,
+        branch: "",
+        password: "",
+      });
 
-    setSelectedDevices([]);
-    setFetchedDevices([]);
-    setSubmitted(false);
-  } else {
-    setForm((prev) => ({
-      ...prev,
-      encryption: val,
-    }));
-  }
-};
+      setSelectedDevices([]);
+      setFetchedDevices([]);
+      setSubmitted(false);
+    } else {
+      setForm((prev) => ({
+        ...prev,
+        encryption: val,
+      }));
+    }
+  };
 
   const handleBranchChange = async (branch) => {
     if (!isEnabled) return;
@@ -618,68 +569,62 @@ const isValid =
   };
 
   const handleSubmit = async () => {
-  setSubmitted(true);
+    setSubmitted(true);
 
-  if (!isValid || busy || isTracking) return;
+    if (!isValid || busy || isTracking) return;
 
-  const payload = {
-    encryption: form.encryption,
-    branch: isEnabled ? form.branch : "",
-    devices: isEnabled ? selectedDevices : [],
-    password: isEnabled ? form.password : "",
-  };
+    const payload = {
+      encryption: form.encryption,
+      branch: isEnabled ? form.branch : "",
+      devices: isEnabled ? selectedDevices : [],
+      password: isEnabled ? form.password : "",
+    };
 
-  // Show payload alert
-  // const result = await showAlert({
-  //   icon: "warning",
-  //   title: "Confirm USB Encryption Policy",
-  //   text: JSON.stringify(payload, null, 2),
-  //   confirmButtonText: "Confirm",
-  //   cancelButtonText: "Cancel",
-  //   showCancelButton: true,
-  // });
+    setBusy(true);
 
-  // if (!result?.isConfirmed) return;
+    try {
+      const response =
+        await dashboardService.addUSBEncryptionPolicy(payload);
 
-  setBusy(true);
-  try {
-    const response = await dashboardService.addUSBEncryptionPolicy(payload);
+      const body = response?.data;
 
-    const body = response?.data;
-    const eventIds = Array.isArray(body)
-      ? body
-      : Array.isArray(body?.data)
-      ? body.data
-      : Array.isArray(response)
-      ? response
-      : [];
+      const eventIds = Array.isArray(body)
+        ? body
+        : Array.isArray(body?.data)
+        ? body.data
+        : Array.isArray(response)
+        ? response
+        : [];
 
-    if (eventIds.length > 0) {
-      setTrackedEventIds(eventIds);
-    } else {
+      if (eventIds.length > 0) {
+        setTrackedEventIds(eventIds);
+      } else {
+        await showAlert({
+          icon: "error",
+          title: "Policy Failed",
+          text: response?.message || "Error sending policy",
+          confirmButtonText: "Cancel",
+        });
+      }
+    } catch (err) {
+      console.error("Error adding USB encryption policy:", err);
+
       await showAlert({
         icon: "error",
         title: "Policy Failed",
-        text: response?.message || "Error sending policy",
+        text:
+          err?.response?.data?.message || "Error sending policy",
         confirmButtonText: "Cancel",
       });
+    } finally {
+      setBusy(false);
     }
-  } catch (err) {
-    console.error("Error adding USB encryption policy:", err);
-    await showAlert({
-      icon: "error",
-      title: "Policy Failed",
-      text: err?.response?.data?.message || "Error sending policy",
-      confirmButtonText: "Cancel",
-    });
-  } finally {
-    setBusy(false);
-  }
-};
+  };
 
   const handleTrackerClose = async () => {
     setTrackedEventIds([]);
     handleReset();
+
     if (onAdd) await onAdd();
   };
 
@@ -687,175 +632,192 @@ const isValid =
     isDark ? "text-slate-500" : "text-slate-400"
   }`;
 
-  const dim = !isEnabled ? "opacity-40 pointer-events-none select-none" : "";
+  const dim = !isEnabled
+    ? "opacity-40 pointer-events-none select-none"
+    : "";
 
   return (
     <>
-    <GlassCard className="p-6 mb-5">
-      <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-5 mb-6">
+      <GlassCard className="p-6 mb-5">
+        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-5 mb-6">
+          {/* USB ENCRYPTION */}
+          <div>
+            <label className={labelCls}>
+              USB Encryption <span className="text-rose-500">*</span>
+            </label>
 
-        {/* 1. USB ENCRYPTION */}
-        <div>
-          <label className={labelCls}>
-            USB Encryption <span className="text-rose-500">*</span>
-          </label>
-
-          <Dropdown
-            value={form.encryption}
-            onChange={handleEncryptionChange}
-            options={encryptionOptions}
-            placeholder="Select Action"
-            error={submitted && !form.encryption}
-          />
-
-          {submitted && !form.encryption && (
-            <p className="text-[10px] text-rose-500 mt-1">Required</p>
-          )}
-        </div>
-
-        {/* 2. BRANCH */}
-        <div className={dim}>
-          <label className={labelCls}>
-            Branch Name <span className="text-rose-500">*</span>
-          </label>
-
-          <Dropdown
-            value={form.branch}
-            onChange={handleBranchChange}
-            options={branchOptions}
-            placeholder={isEnabled ? "Select Branch" : "Enable first"}
-            searchable
-            disabled={!isEnabled}
-            error={submitted && isEnabled && !form.branch}
-          />
-
-          {submitted && isEnabled && !form.branch && (
-            <p className="text-[10px] text-rose-500 mt-1">Required</p>
-          )}
-        </div>
-
-        {/* 3. DEVICE */}
-        <div className={dim}>
-          <label className={labelCls}>
-            Device Name <span className="text-rose-500">*</span>
-          </label>
-
-          <MultiSelectDropdown
-            values={selectedDevices}
-            onChange={setSelectedDevices}
-            options={deviceOptions}
-            placeholder={
-              !isEnabled
-                ? "Enable first"
-                : form.branch
-                ? "Select Device"
-                : "Select branch first"
-            }
-            disabled={!isEnabled || !form.branch}
-            isDark={isDark}
-            searchable
-          />
-
-          {submitted && isEnabled && selectedDevices.length === 0 && (
-            <p className="text-[10px] text-rose-500 mt-1">Required</p>
-          )}
-        </div>
-
-        {/* 4. PASSWORD */}
-        <div className={dim}>
-          <label className={labelCls}>
-            Password <span className="text-rose-500">*</span>
-          </label>
-
-          <div
-            className={`relative flex items-center border rounded-xl px-3 transition-all ${
-              submitted && isEnabled && !form.password.trim()
-                ? "border-rose-500/60"
-                : isDark
-                ? "border-white/[0.10] bg-[#111827]"
-                : "border-slate-300/70 bg-white"
-            }`}
-          >
-            <Lock
-              size={14}
-              className={isDark ? "text-slate-500" : "text-slate-400"}
+            <Dropdown
+              value={form.encryption}
+              onChange={handleEncryptionChange}
+              options={encryptionOptions}
+              placeholder="Select Action"
+              error={submitted && !form.encryption}
             />
 
-            <input
-              type="password"
-              value={form.password}
-              disabled={!isEnabled}
-              onChange={(e) =>
-                setForm((prev) => ({ ...prev, password: e.target.value }))
-              }
-              placeholder={isEnabled ? "Enter password" : "Enable first"}                                                                                  
-              className={`w-full bg-transparent px-2 py-2.5 text-[13px] outline-none disabled:cursor-not-allowed ${
-                isDark
-                  ? "text-slate-200 placeholder-slate-600"
-                  : "text-slate-800 placeholder-slate-400"
-              }`}
-            />
+            {submitted && !form.encryption && (
+              <p className="text-[10px] text-rose-500 mt-1">
+                Required
+              </p>
+            )}
           </div>
 
-          {submitted && isEnabled && !form.password.trim() && (
-            <p className="text-[10px] text-rose-500 mt-1">
-              Password is required
-            </p>
-          )}
+          {/* BRANCH */}
+          <div className={dim}>
+            <label className={labelCls}>
+              Branch Name <span className="text-rose-500">*</span>
+            </label>
+
+            <Dropdown
+              value={form.branch}
+              onChange={handleBranchChange}
+              options={branchOptions}
+              placeholder={isEnabled ? "Select Branch" : "Enable first"}
+              searchable
+              disabled={!isEnabled}
+              error={submitted && isEnabled && !form.branch}
+            />
+
+            {submitted && isEnabled && !form.branch && (
+              <p className="text-[10px] text-rose-500 mt-1">
+                Required
+              </p>
+            )}
+          </div>
+
+          {/* DEVICE */}
+          <div className={dim}>
+            <label className={labelCls}>
+              Device Name <span className="text-rose-500">*</span>
+            </label>
+
+            <MultiSelectDropdown
+              values={selectedDevices}
+              onChange={setSelectedDevices}
+              options={deviceOptions}
+              placeholder={
+                !isEnabled
+                  ? "Enable first"
+                  : form.branch
+                  ? "Select Device"
+                  : "Select branch first"
+              }
+              disabled={!isEnabled || !form.branch}
+              isDark={isDark}
+              searchable
+            />
+
+            {submitted &&
+              isEnabled &&
+              selectedDevices.length === 0 && (
+                <p className="text-[10px] text-rose-500 mt-1">
+                  Required
+                </p>
+              )}
+          </div>
+
+          {/* PASSWORD */}
+          <div className={dim}>
+            <label className={labelCls}>
+              Password <span className="text-rose-500">*</span>
+            </label>
+
+            <div
+              className={`relative flex items-center border rounded-xl px-3 transition-all ${
+                submitted && isEnabled && !form.password.trim()
+                  ? "border-rose-500/60"
+                  : isDark
+                  ? "border-white/[0.10] bg-[#111827]"
+                  : "border-slate-300/70 bg-white"
+              }`}
+            >
+              <Lock
+                size={14}
+                className={
+                  isDark ? "text-slate-500" : "text-slate-400"
+                }
+              />
+
+              <input
+                type="password"
+                value={form.password}
+                disabled={!isEnabled}
+                onChange={(e) =>
+                  setForm((prev) => ({
+                    ...prev,
+                    password: e.target.value,
+                  }))
+                }
+                placeholder={
+                  isEnabled ? "Enter password" : "Enable first"
+                }
+                className={`w-full bg-transparent px-2 py-2.5 text-[13px] outline-none disabled:cursor-not-allowed ${
+                  isDark
+                    ? "text-slate-200 placeholder-slate-600"
+                    : "text-slate-800 placeholder-slate-400"
+                }`}
+              />
+            </div>
+
+            {submitted &&
+              isEnabled &&
+              !form.password.trim() && (
+                <p className="text-[10px] text-rose-500 mt-1">
+                  Password is required
+                </p>
+              )}
+          </div>
         </div>
 
-      </div>
+        {/* ACTION BUTTONS */}
+        <div className="flex items-center justify-end gap-3">
+          <GlassButton
+            onClick={handleReset}
+            variant="default"
+            className="px-4 py-2"
+            disabled={!form.encryption || busy || isTracking}
+          >
+            <RotateCcw size={13} />
+            Reset
+          </GlassButton>
 
-      {/* ACTION BUTTONS */}
-      <div className="flex items-center justify-end gap-3">
-        <GlassButton
-          onClick={handleReset}
-          variant="default"
-          className="px-4 py-2"
-          disabled={!form.encryption || busy || isTracking}
+          <GlassButton
+            onClick={handleSubmit}
+            disabled={!isValid || busy || isTracking}
+            variant="primary"
+            className="px-5 py-2 font-semibold"
+          >
+            <Plus size={13} />
+            {busy || isTracking ? "Processing…" : "Submit"}
+          </GlassButton>
+        </div>
+      </GlassCard>
+
+      {isTracking && (
+        <div
+          ref={trackerRef}
+          className="mb-5 scroll-mt-5"
+          style={{
+            boxShadow: isDark
+              ? "0 4px 24px rgba(0,0,0,0.5)"
+              : "0 2px 16px rgba(0,0,0,0.08)",
+          }}
         >
-          <RotateCcw size={13} />
-          Reset
-        </GlassButton>
-
-        <GlassButton
-          onClick={handleSubmit}
-          disabled={!isValid || busy || isTracking}
-          variant="primary"
-          className="px-5 py-2 font-semibold"
-        >
-          <Plus size={13} />
-          {busy || isTracking ? "Processing…" : "Submit"}
-        </GlassButton>
-      </div>
-    </GlassCard>
-
-    {isTracking && (
-      <div
-        ref={trackerRef}
-        className="mb-5 scroll-mt-5"
-        style={{
-          boxShadow: isDark
-            ? "0 4px 24px rgba(0,0,0,0.5)"
-            : "0 2px 16px rgba(0,0,0,0.08)",
-        }}
-      >
-        <PolicyStatusTracker
-          title="USB Encryption Policy"
-          eventIds={trackedEventIds}
-          onClose={handleTrackerClose}
-        />
-      </div>
-    )}
+          <PolicyStatusTracker
+            title="USB Encryption Policy"
+            eventIds={trackedEventIds}
+            onClose={handleTrackerClose}
+          />
+        </div>
+      )}
     </>
   );
 }
 
 /* =========================================================
-   POLICY TABLE - PASSWORD NOT DISPLAYED
+   POLICY TABLE - DATA FROM BACKEND API
 ========================================================= */
 
-function PolicyTable({ policies, onDelete }) {
+function PolicyTable({ policies }) {
   const { isDark } = useTheme();
   const [search, setSearch] = useState("");
 
@@ -866,14 +828,12 @@ function PolicyTable({ policies, onDelete }) {
 
     const branch = String(p.branchName || "");
     const ip = String(p.ipAddress || "");
-    const device = String(p.deviceName || "");
-    const enc = String(p.encryption || p.modeAccess || "");
+    const enc = String(p.encryption || "");
 
     return (
       !q ||
       branch.toLowerCase().includes(q) ||
       ip.toLowerCase().includes(q) ||
-      device.toLowerCase().includes(q) ||
       enc.toLowerCase().includes(q)
     );
   });
@@ -890,16 +850,19 @@ function PolicyTable({ policies, onDelete }) {
 
   return (
     <GlassCard className="overflow-hidden">
-
-      <div className={`flex items-center justify-between gap-3 px-5 py-3 border-b ${
-        isDark ? "border-white/[0.06]" : "border-slate-100"
-      }`}>
+      <div
+        className={`flex items-center justify-between gap-3 px-5 py-3 border-b ${
+          isDark ? "border-white/[0.06]" : "border-slate-100"
+        }`}
+      >
         <div className="flex items-center gap-2">
           <ShieldCheck size={14} className="text-[#7094ff]" />
 
-          <span className={`text-[13px] font-semibold ${
-            isDark ? "text-slate-200" : "text-slate-700"
-          }`}>
+          <span
+            className={`text-[13px] font-semibold ${
+              isDark ? "text-slate-200" : "text-slate-700"
+            }`}
+          >
             USB Encryption Policies
           </span>
 
@@ -908,10 +871,17 @@ function PolicyTable({ policies, onDelete }) {
           </span>
         </div>
 
-        <div className={`relative flex items-center rounded-lg border text-[11px] ${
-          isDark ? "border-white/[0.08]" : "border-slate-200/80"
-        }`}>
-          <Search size={12} className="absolute left-2.5 text-slate-400" />
+        <div
+          className={`relative flex items-center rounded-lg border text-[11px] ${
+            isDark
+              ? "border-white/[0.08]"
+              : "border-slate-200/80"
+          }`}
+        >
+          <Search
+            size={12}
+            className="absolute left-2.5 text-slate-400"
+          />
 
           <input
             value={search}
@@ -927,30 +897,30 @@ function PolicyTable({ policies, onDelete }) {
       </div>
 
       {filtered.length === 0 ? (
-        <div className={`py-12 text-center text-[12px] ${
-          isDark ? "text-slate-600" : "text-slate-400"
-        }`}>
+        <div
+          className={`py-12 text-center text-[12px] ${
+            isDark ? "text-slate-600" : "text-slate-400"
+          }`}
+        >
           No USB Encryption policies found.
         </div>
       ) : (
         <div className="w-full overflow-x-auto overflow-y-auto max-h-[440px]">
-          <table className="w-full min-w-[900px] table-fixed">
-
+          <table className="w-full min-w-[750px] table-fixed">
             <thead>
               <tr>
                 <th className={`${thCls} w-[8%]`}>SR NO</th>
-                <th className={`${thCls} w-[20%]`}>BRANCH</th>
-                <th className={`${thCls} w-[22%]`}>IP ADDRESS</th>
-                <th className={`${thCls} w-[20%]`}>DEVICE</th>
-                <th className={`${thCls} w-[15%]`}>ENCRYPTION</th>
-                <th className={`${thCls} w-[15%] text-right`}>ACTION</th>
+                <th className={`${thCls} w-[23%]`}>BRANCH</th>
+                <th className={`${thCls} w-[25%]`}>IP ADDRESS</th>
+                <th className={`${thCls} w-[20%]`}>ENCRYPTION</th>
+                <th className={`${thCls} w-[24%]`}>CREATED AT</th>
               </tr>
             </thead>
 
             <tbody>
               {filtered.map((p, i) => (
                 <tr
-                  key={p.id || `${p.ipAddress}-${i}`}
+                  key={p.id || `${p.ipAddress}-${p.createdAt || i}`}
                   className={`border-b last:border-b-0 transition-colors duration-150 ${
                     isDark
                       ? "border-white/[0.045] hover:bg-white/[0.025]"
@@ -968,27 +938,17 @@ function PolicyTable({ policies, onDelete }) {
                   </td>
 
                   <td className={tdCls}>
-                    {p.deviceName || "N/A"}
+                    <Badge mode={p.encryption} />
                   </td>
 
                   <td className={tdCls}>
-                    <Badge mode={p.encryption || p.modeAccess} />
-                  </td>
-
-                  <td className={`${tdCls} text-right`}>
-                    <button
-                      type="button"
-                      onClick={() => onDelete(p)}
-                      className="w-6 h-6 rounded-md flex items-center justify-center ml-auto text-slate-500 hover:text-rose-500 hover:bg-rose-500/10 transition-all"
-                      title="Delete"
-                    >
-                      <Trash2 size={12} />
-                    </button>
+                    {p.createdAt
+                      ? new Date(p.createdAt).toLocaleString()
+                      : "N/A"}
                   </td>
                 </tr>
               ))}
             </tbody>
-
           </table>
         </div>
       )}
@@ -1048,29 +1008,54 @@ export default function UsbEncryption() {
   const [policies, setPolicies] = useState([]);
   const [branches, setBranches] = useState([]);
 
+  /* ---------------------------------------------------------
+     LOAD BRANCHES AND USB ENCRYPTION STATE FROM BACKEND
+  --------------------------------------------------------- */
+
   const loadPageData = async () => {
     try {
-      const [ALLBranch, USBEncryptionPolicies] = await Promise.all([
+      const [branchResponse, usbResponse] = await Promise.all([
         dashboardService.getBranch(),
-        dashboardService.getUSBEncryptionPolicies?.() ||
-          Promise.resolve({ data: [] }),
+        dashboardService.getUsbEncryptionState(),
       ]);
 
-      setBranches(ALLBranch.data || []);
-
-      const apiPolicies = Array.isArray(USBEncryptionPolicies.data)
-        ? USBEncryptionPolicies.data
+      // Branch response
+      const branchData = Array.isArray(branchResponse?.data)
+        ? branchResponse.data
+        : Array.isArray(branchResponse)
+        ? branchResponse
         : [];
 
-      setPolicies([
-        ...STATIC_USB_POLICIES,
-        ...apiPolicies,
-      ]);
+      setBranches(branchData);
 
+      // USB encryption state response
+      // Supports:
+      // 1. { data: [...] }
+      // 2. { data: { data: [...] } }
+      // 3. [...]
+      let apiPolicies = [];
+
+      if (Array.isArray(usbResponse?.data)) {
+        apiPolicies = usbResponse.data;
+      } else if (Array.isArray(usbResponse?.data?.data)) {
+        apiPolicies = usbResponse.data.data;
+      } else if (Array.isArray(usbResponse)) {
+        apiPolicies = usbResponse;
+      }
+
+      const formattedPolicies = apiPolicies.map((item, index) => ({
+        id: `${item.ipAddress || "usb"}-${item.createdAt || index}`,
+        ipAddress: item.ipAddress || "",
+        branchName: item.branchName || "",
+        encryption: item.encryption || "",
+        createdAt: item.createdAt || "",
+      }));
+
+      setPolicies(formattedPolicies);
     } catch (error) {
       console.error("Error loading USB encryption data:", error);
 
-      setPolicies(STATIC_USB_POLICIES);
+      setPolicies([]);
       setBranches([]);
     }
   };
@@ -1079,9 +1064,9 @@ export default function UsbEncryption() {
     loadPageData();
   }, []);
 
-  const handleDelete = (policy) => {
-    setPolicies((prev) => prev.filter((p) => p !== policy));
-  };
+  /* ---------------------------------------------------------
+     REFRESH AFTER POLICY TRACKER CLOSES
+  --------------------------------------------------------- */
 
   const handleAdd = async () => {
     await loadPageData();
@@ -1094,7 +1079,6 @@ export default function UsbEncryption() {
 
       <div className="flex items-start justify-between mb-7">
         <div className="flex items-center gap-3">
-
           <div
             className="w-10 h-10 rounded-2xl flex items-center justify-center"
             style={{
@@ -1107,37 +1091,32 @@ export default function UsbEncryption() {
           </div>
 
           <div>
-            <h2 className={`font-display font-bold text-lg leading-tight ${
-              isDark ? "text-slate-100" : "text-slate-800"
-            }`}>
+            <h2
+              className={`font-display font-bold text-lg leading-tight ${
+                isDark ? "text-slate-100" : "text-slate-800"
+              }`}
+            >
               USB Encryption
             </h2>
 
-            <p className={`text-[11px] mt-0.5 ${
-              isDark ? "text-slate-500" : "text-slate-400"
-            }`}>
+            <p
+              className={`text-[11px] mt-0.5 ${
+                isDark ? "text-slate-500" : "text-slate-400"
+              }`}
+            >
               Manage USB encryption policies across endpoints
             </p>
           </div>
-
         </div>
       </div>
 
       <TabBar active={tab} onChange={setTab} />
 
       {tab === "add" && (
-        <AddForm
-          branches={branches}
-          onAdd={handleAdd}
-        />
+        <AddForm branches={branches} onAdd={handleAdd} />
       )}
 
-      {tab === "view" && (
-        <PolicyTable
-          policies={policies}
-          onDelete={handleDelete}
-        />
-      )}
+      {tab === "view" && <PolicyTable policies={policies} />}
     </div>
   );
 }

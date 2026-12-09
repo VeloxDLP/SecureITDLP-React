@@ -16,8 +16,8 @@ import {
 
 import { dashboardService } from "../../services/dashboardService";
 import { useTheme } from "../../context/ThemeContext";
-// import ViewDeviceToolbar from "../ViewDevice/ViewDeviceToolbar";
 import ViewDeviceToolbar from "../../pages/ViewDevice/ViewDeviceToolbar";
+
 /* =========================================================
    CHANNEL COLORS
 ========================================================= */
@@ -39,7 +39,7 @@ const CHANNEL_API_VALUES = {
   Printer: "Printer",
   Clipboard: "Clipboard",
   Drive: "Drive",
-  Peripherals: "Peripherals",
+  Peripherals: "peripheral",
 };
 
 /* =========================================================
@@ -139,7 +139,10 @@ const CustomTooltip = ({
 /* =========================================================
    COMPONENT
 ========================================================= */
-const IncidentByChannel = ({ data = {} }) => {
+const IncidentByChannel = ({
+  data = {},
+  osType = "Windows",
+}) => {
   const { isDark } = useTheme();
 
   const [isOpen, setIsOpen] = useState(false);
@@ -187,7 +190,7 @@ const IncidentByChannel = ({ data = {} }) => {
         color: CHANNEL_COLORS.Drive,
       },
       {
-        name: "peripheral",
+        name: "Peripherals",
         value: getChannelValue(data, "peripheral"),
         color: CHANNEL_COLORS.Peripherals,
       },
@@ -217,7 +220,10 @@ const IncidentByChannel = ({ data = {} }) => {
 
     try {
       const response =
-        await dashboardService.getIncidentByChannelModal(apiChannel);
+        await dashboardService.getIncidentByChannelModal(
+          apiChannel,
+          osType
+        );
 
       setModalData(
         Array.isArray(response?.data) ? response.data : []
@@ -544,9 +550,7 @@ const IncidentByChannel = ({ data = {} }) => {
                 : "scale-95 opacity-0"
             }`}
           >
-            {/* =================================================
-                HEADER + EXPORT TOOLBAR
-            ================================================= */}
+            {/* HEADER + EXPORT TOOLBAR */}
             <div className="flex shrink-0 flex-wrap items-center justify-between gap-3 border-b border-slate-200 px-4 py-3 dark:border-white/[0.08]">
               <h2 className="truncate text-[15px] font-semibold text-slate-800 dark:text-white">
                 Incident By Channel – {selectedChannel}
@@ -578,9 +582,7 @@ const IncidentByChannel = ({ data = {} }) => {
               </div>
             </div>
 
-            {/* =================================================
-                TABLE SECTION
-            ================================================= */}
+            {/* TABLE SECTION */}
             <div className="min-h-0 flex-1 overflow-hidden p-4">
               <div className="flex h-full min-h-0 flex-col overflow-hidden rounded-xl border border-slate-200 dark:border-white/[0.08]">
                 <div className="min-h-0 flex-1 overflow-auto">
@@ -627,9 +629,7 @@ const IncidentByChannel = ({ data = {} }) => {
                       <tbody>
                         {currentRows.length > 0 ? (
                           currentRows.map((row, index) => {
-                            /* =================================
-                               EMAIL
-                            ================================= */
+                            /* EMAIL */
                             if (selectedChannel === "Email") {
                               const sender = row?.sender ?? "NA";
                               const receiver = row?.receiver ?? "NA";
@@ -682,9 +682,7 @@ const IncidentByChannel = ({ data = {} }) => {
                               );
                             }
 
-                            /* =================================
-                               PRINTER
-                            ================================= */
+                            /* PRINTER */
                             if (selectedChannel === "Printer") {
                               const branch =
                                 row?.branch ?? row?.branchName ?? "NA";
@@ -746,9 +744,7 @@ const IncidentByChannel = ({ data = {} }) => {
                               );
                             }
 
-                            /* =================================
-                               DRIVE
-                            ================================= */
+                            /* DRIVE */
                             if (selectedChannel === "Drive") {
                               const branch =
                                 row?.branchName ?? row?.branch ?? "NA";
@@ -803,9 +799,7 @@ const IncidentByChannel = ({ data = {} }) => {
                               );
                             }
 
-                            /* =================================
-                               CLIPBOARD
-                            ================================= */
+                            /* CLIPBOARD */
                             if (selectedChannel === "Clipboard") {
                               const branch =
                                 row?.branch ?? row?.branchName ?? "NA";
@@ -844,9 +838,7 @@ const IncidentByChannel = ({ data = {} }) => {
                               );
                             }
 
-                            /* =================================
-                               NETWORK
-                            ================================= */
+                            /* NETWORK */
                             if (selectedChannel === "Network") {
                               const branch = Array.isArray(row)
                                 ? row[0]
@@ -900,9 +892,7 @@ const IncidentByChannel = ({ data = {} }) => {
                               );
                             }
 
-                            /* =================================
-                               OTHER CHANNELS (Peripherals)
-                            ================================= */
+                            /* OTHER CHANNELS (PERIPHERALS) */
                             const branch = Array.isArray(row)
                               ? row[0]
                               : row?.branchName || "NA";
@@ -969,9 +959,7 @@ const IncidentByChannel = ({ data = {} }) => {
                   )}
                 </div>
 
-                {/* =================================================
-                    PAGINATION
-                ================================================= */}
+                {/* PAGINATION */}
                 {!loading && !error && (
                   <div className="flex shrink-0 flex-col gap-1 border-t border-slate-200 bg-slate-50 px-4 py-3 dark:border-white/[0.08] dark:bg-white/[0.02] sm:flex-row sm:items-center sm:justify-between">
                     <span className="text-[10px] text-slate-500 dark:text-white/40">

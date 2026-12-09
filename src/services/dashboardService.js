@@ -162,13 +162,13 @@ export const dashboardService = {
     }
   },
 
-  getEndpointStatus: async () => {
-    const { data } = await axiosInstance.get(
-      API_ENDPOINTS.DASHBOARD.ENDPOINT_STATUS,
-    );
+getEndpointStatus: async (os) => {
+  const { data } = await axiosInstance.get(
+    `${API_ENDPOINTS.DASHBOARD.ENDPOINT_STATUS}/${encodeURIComponent(os)}`
+  );
 
-    return data;
-  },
+  return data;
+},
 
   getFileTypeIncident: async () => {
     const { data } = await axiosInstance.get(
@@ -178,13 +178,7 @@ export const dashboardService = {
     return data;
   },
 
-  getIncidentSummary: async () => {
-    const { data } = await axiosInstance.get(
-      API_ENDPOINTS.DASHBOARD.INCIDENT_SUMMARY,
-    );
 
-    return data;
-  },
 
   getTodaysFileUploadIncidents: async () => {
     const { data } = await axiosInstance.get(
@@ -257,13 +251,13 @@ export const dashboardService = {
 
     return data;
   },
-  getViewDevice: async () => {
-    const { data } = await axiosInstance.get(
-      API_ENDPOINTS.VIEWDEVICE.VIEW_DEVICE,
-    );
+getViewDevice: async (os) => {
+  const { data } = await axiosInstance.get(
+    `${API_ENDPOINTS.DASHBOARD.VIEW_DEVICE}/${encodeURIComponent(os)}`
+  );
 
-    return data;
-  },
+  return data;
+},
 
 
 getOrganisationIncident: async (timeSlot) => {
@@ -432,21 +426,29 @@ getDevicesByBranch:async(branch)=>{
   return data;
 },
 
+getEventWiseModalData: async (eventType, osType) => {
+  const { data } = await axiosInstance.get(
+    `${API_ENDPOINTS.DASHBOARD.EVENT_WISE_MODAL_DATA}/${encodeURIComponent(eventType)}/${encodeURIComponent(osType)}`
+  );
 
-  getEventWiseModalData: async (eventType) => {
-    const { data } = await axiosInstance.get(
-      `${API_ENDPOINTS.DASHBOARD.EVENT_WISE_MODAL_DATA}/${encodeURIComponent(eventType)}`,
-    );
-    return data;
-  },
+  return data;
+},
 
-  getIncidentByChannelModal: async (channel) => {
-    const { data } = await axiosInstance.post(
-      `${API_ENDPOINTS.DASHBOARD.INCIDENT_BY_CHANNEL_MODAL}/${channel}`,
-    );
+getIncidentSummary: async (osType) => {
+  const { data } = await axiosInstance.get(
+    `${API_ENDPOINTS.DASHBOARD.INCIDENT_SUMMARY}/${encodeURIComponent(osType)}`
+  );
 
-    return data;
-  },
+  return data;
+},
+
+getIncidentByChannelModal: async (channel, osType) => {
+  const { data } = await axiosInstance.post(
+    `${API_ENDPOINTS.DASHBOARD.INCIDENT_BY_CHANNEL_MODAL}/${channel}/${encodeURIComponent(osType)}`
+  );
+
+  return data;
+},
 
   getIncidentByFileTypeModal: async (filetype) => {
     const { data } = await axiosInstance.post(
@@ -494,6 +496,18 @@ getDevicesByBranch:async(branch)=>{
     );
     return data;
   },
+
+
+addUsbBulkUpload: async (payload) => {
+  const response = await axiosInstance.post(
+    API_ENDPOINTS.USB_Policy.ADD_USB_BULK_UPLOAD,
+    payload
+  );
+  return response.data;
+},
+
+
+  
 
   getApplicationCount: async (requestData) => {
     const { data } = await axiosInstance.post(

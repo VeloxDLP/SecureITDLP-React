@@ -1,3 +1,4 @@
+
 import React, { useState, useRef, useEffect } from 'react'
 import {
   Printer, Plus, Eye, RotateCcw, Check, AlertTriangle,
@@ -21,8 +22,8 @@ function StatusPill({ status }) {
   const styles = isUp
     ? 'text-emerald-400 border-emerald-500/40 bg-emerald-500/[0.08]'
     : isDown
-    ? 'text-rose-400 border-rose-500/40 bg-rose-500/[0.08]'
-    : 'text-slate-400 border-slate-500/40 bg-slate-500/[0.08]'
+      ? 'text-rose-400 border-rose-500/40 bg-rose-500/[0.08]'
+      : 'text-slate-400 border-slate-500/40 bg-slate-500/[0.08]'
 
   return (
     <span
@@ -58,7 +59,7 @@ const DUMMY_POLICIES = [
 ]
 
 /* ─────────────────────────────────────────────────────────────
-   CUSTOM DROPDOWN (single-select, searchable)
+   CUSTOM DROPDOWN
 ───────────────────────────────────────────────────────────── */
 function Dropdown({
   value,
@@ -101,8 +102,7 @@ function Dropdown({
 
     if (open) document.addEventListener('mousedown', handler)
 
-    return () =>
-      document.removeEventListener('mousedown', handler)
+    return () => document.removeEventListener('mousedown', handler)
   }, [open])
 
   const handleSelect = val => {
@@ -299,7 +299,7 @@ function Dropdown({
 }
 
 /* ─────────────────────────────────────────────────────────────
-   MULTI SELECT DROPDOWN (with search)
+   MULTI SELECT DROPDOWN
 ───────────────────────────────────────────────────────────── */
 function MultiSelectDropdown({
   values = [],
@@ -328,7 +328,8 @@ function MultiSelectDropdown({
     : normalized
 
   const allSelected =
-    filtered.length > 0 && filtered.every(o => values.includes(o.value))
+    filtered.length > 0 &&
+    filtered.every(o => values.includes(o.value))
 
   useEffect(() => {
     const handler = e => {
@@ -337,7 +338,9 @@ function MultiSelectDropdown({
         setQuery('')
       }
     }
+
     if (open) document.addEventListener('mousedown', handler)
+
     return () => document.removeEventListener('mousedown', handler)
   }, [open])
 
@@ -372,7 +375,11 @@ function MultiSelectDropdown({
         : 'border-slate-300/70'
 
   const glassSurface = isDark
-    ? { background: '#111827', backdropFilter: 'none', WebkitBackdropFilter: 'none' }
+    ? {
+        background: '#111827',
+        backdropFilter: 'none',
+        WebkitBackdropFilter: 'none',
+      }
     : {
         background: 'rgba(255,255,255,0.80)',
         backdropFilter: 'blur(24px)',
@@ -398,7 +405,11 @@ function MultiSelectDropdown({
       >
         <span
           className={`truncate flex-1 ${
-            values.length > 0 ? '' : isDark ? 'text-slate-500' : 'text-slate-400'
+            values.length > 0
+              ? ''
+              : isDark
+                ? 'text-slate-500'
+                : 'text-slate-400'
           }`}
         >
           {displayText}
@@ -428,14 +439,20 @@ function MultiSelectDropdown({
             WebkitBackdropFilter: 'blur(32px) saturate(180%)',
           }}
         >
-          {/* SEARCH BAR */}
           {searchable && (
-            <div className={`px-3 py-2 border-b ${isDark ? 'border-white/[0.07]' : 'border-slate-100'}`}>
+            <div
+              className={`px-3 py-2 border-b ${
+                isDark ? 'border-white/[0.07]' : 'border-slate-100'
+              }`}
+            >
               <div className="relative flex items-center">
                 <Search
                   size={12}
-                  className={`absolute left-2.5 ${isDark ? 'text-slate-500' : 'text-slate-400'}`}
+                  className={`absolute left-2.5 ${
+                    isDark ? 'text-slate-500' : 'text-slate-400'
+                  }`}
                 />
+
                 <input
                   autoFocus
                   value={query}
@@ -449,6 +466,7 @@ function MultiSelectDropdown({
                       : 'bg-slate-50 border-slate-200 text-slate-700 placeholder-slate-400'}
                   `}
                 />
+
                 {query && (
                   <button
                     type="button"
@@ -462,20 +480,27 @@ function MultiSelectDropdown({
             </div>
           )}
 
-          {/* SELECT ALL */}
-          <div className={`px-3 py-2 border-b ${isDark ? 'border-white/[0.06]' : 'border-slate-100'}`}>
+          <div
+            className={`px-3 py-2 border-b ${
+              isDark ? 'border-white/[0.06]' : 'border-slate-100'
+            }`}
+          >
             <button
               type="button"
               onClick={toggleSelectAll}
               className={`w-full flex items-center justify-between gap-2 text-left text-[12px]
-                          ${isDark ? 'text-gray-300 hover:text-white' : 'text-gray-600 hover:text-gray-900'}`}
+                ${isDark
+                  ? 'text-gray-300 hover:text-white'
+                  : 'text-gray-600 hover:text-gray-900'}`}
             >
               <span className="flex items-center gap-2">
                 <span
                   className={`h-4 w-4 rounded border flex items-center justify-center
                     ${allSelected
                       ? 'bg-[#7094ff] border-[#7094ff]'
-                      : isDark ? 'border-slate-500' : 'border-slate-300'
+                      : isDark
+                        ? 'border-slate-500'
+                        : 'border-slate-300'
                     }`}
                 >
                   {allSelected && <Check size={11} className="text-white" />}
@@ -487,12 +512,17 @@ function MultiSelectDropdown({
 
           <div className="max-h-56 overflow-y-auto py-1">
             {filtered.length === 0 ? (
-              <p className={`px-4 py-3 text-[12px] text-center ${isDark ? 'text-slate-600' : 'text-slate-400'}`}>
+              <p
+                className={`px-4 py-3 text-[12px] text-center ${
+                  isDark ? 'text-slate-600' : 'text-slate-400'
+                }`}
+              >
                 {normalized.length === 0 ? 'No devices available' : 'No results'}
               </p>
             ) : (
               filtered.map((o, index) => {
                 const isSelected = values.includes(o.value)
+
                 return (
                   <button
                     key={`${o.value}-${index}`}
@@ -510,9 +540,15 @@ function MultiSelectDropdown({
                     `}
                   >
                     <span className="truncate flex-1">{o.label}</span>
+
                     <span className="flex items-center gap-2 flex-shrink-0">
                       {o.status && <StatusPill status={o.status} />}
-                      {isSelected && <Check size={13} className="text-[#7094ff] flex-shrink-0" />}
+                      {isSelected && (
+                        <Check
+                          size={13}
+                          className="text-[#7094ff] flex-shrink-0"
+                        />
+                      )}
                     </span>
                   </button>
                 )
@@ -529,8 +565,12 @@ function MultiSelectDropdown({
    GLASS BUTTON
 ───────────────────────────────────────────────────────────── */
 function GlassButton({
-  children, onClick, variant = 'default',
-  className = '', disabled = false, type = 'button',
+  children,
+  onClick,
+  variant = 'default',
+  className = '',
+  disabled = false,
+  type = 'button',
 }) {
   const { isDark } = useTheme()
 
@@ -540,7 +580,9 @@ function GlassButton({
         ? 'text-slate-300 hover:text-white border-white/[0.10] hover:border-white/[0.20]'
         : 'text-slate-600 hover:text-slate-900 border-slate-300/70 hover:border-slate-400/60',
       style: {
-        background: isDark ? 'rgba(255,255,255,0.06)' : 'rgba(255,255,255,0.65)',
+        background: isDark
+          ? 'rgba(255,255,255,0.06)'
+          : 'rgba(255,255,255,0.65)',
         backdropFilter: 'blur(16px)',
         WebkitBackdropFilter: 'blur(16px)',
         boxShadow: isDark
@@ -554,7 +596,8 @@ function GlassButton({
         background: 'rgba(112, 148, 255, 0.85)',
         backdropFilter: 'blur(16px)',
         WebkitBackdropFilter: 'blur(16px)',
-        boxShadow: '0 4px 20px rgba(112,148,255,0.35), inset 0 1px 0 rgba(255,255,255,0.18)',
+        boxShadow:
+          '0 4px 20px rgba(112,148,255,0.35), inset 0 1px 0 rgba(255,255,255,0.18)',
       },
     },
     success: {
@@ -563,7 +606,8 @@ function GlassButton({
         background: 'rgba(16, 185, 129, 0.85)',
         backdropFilter: 'blur(16px)',
         WebkitBackdropFilter: 'blur(16px)',
-        boxShadow: '0 4px 20px rgba(16,185,129,0.30), inset 0 1px 0 rgba(255,255,255,0.18)',
+        boxShadow:
+          '0 4px 20px rgba(16,185,129,0.30), inset 0 1px 0 rgba(255,255,255,0.18)',
       },
     },
     tab_active: {
@@ -572,21 +616,27 @@ function GlassButton({
         background: 'rgba(112, 148, 255, 0.82)',
         backdropFilter: 'blur(20px)',
         WebkitBackdropFilter: 'blur(20px)',
-        boxShadow: '0 6px 24px rgba(112,148,255,0.35), inset 0 1px 0 rgba(255,255,255,0.20)',
+        boxShadow:
+          '0 6px 24px rgba(112,148,255,0.35), inset 0 1px 0 rgba(255,255,255,0.20)',
       },
     },
     tab_inactive: {
       className: isDark
         ? 'text-slate-400 hover:text-slate-100 border-transparent hover:border-white/[0.08]'
         : 'text-slate-500 hover:text-slate-800 border-transparent hover:border-slate-300/50',
-      style: { background: 'transparent', backdropFilter: 'none' },
+      style: {
+        background: 'transparent',
+        backdropFilter: 'none',
+      },
     },
     chip_allow: {
       className: isDark
         ? 'text-emerald-400 border-emerald-500/25'
         : 'text-emerald-600 border-emerald-300/60',
       style: {
-        background: isDark ? 'rgba(16,185,129,0.12)' : 'rgba(255,255,255,0.72)',
+        background: isDark
+          ? 'rgba(16,185,129,0.12)'
+          : 'rgba(255,255,255,0.72)',
         backdropFilter: 'blur(12px)',
         WebkitBackdropFilter: 'blur(12px)',
         boxShadow: isDark ? 'none' : '0 2px 8px rgba(0,0,0,0.06)',
@@ -597,7 +647,9 @@ function GlassButton({
         ? 'text-rose-400 border-rose-500/25'
         : 'text-rose-600 border-rose-300/60',
       style: {
-        background: isDark ? 'rgba(239,68,68,0.12)' : 'rgba(255,255,255,0.72)',
+        background: isDark
+          ? 'rgba(239,68,68,0.12)'
+          : 'rgba(255,255,255,0.72)',
         backdropFilter: 'blur(12px)',
         WebkitBackdropFilter: 'blur(12px)',
         boxShadow: isDark ? 'none' : '0 2px 8px rgba(0,0,0,0.06)',
@@ -630,15 +682,23 @@ function GlassButton({
    BADGE
 ───────────────────────────────────────────────────────────── */
 function Badge({ mode }) {
-  const base = 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold border'
-  if (mode === 'Allow')
+  const base =
+    'inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold border'
+
+  if (mode === 'Allow') {
     return (
-      <span className={`${base} bg-emerald-500/10 text-emerald-500 border-emerald-500/20`}>
+      <span
+        className={`${base} bg-emerald-500/10 text-emerald-500 border-emerald-500/20`}
+      >
         <Check size={10} /> Allow
       </span>
     )
+  }
+
   return (
-    <span className={`${base} bg-rose-500/10 text-rose-500 border-rose-500/20`}>
+    <span
+      className={`${base} bg-rose-500/10 text-rose-500 border-rose-500/20`}
+    >
       <AlertTriangle size={10} /> Prevent
     </span>
   )
@@ -649,6 +709,7 @@ function Badge({ mode }) {
 ───────────────────────────────────────────────────────────── */
 function GlassCard({ children, className = '' }) {
   const { isDark } = useTheme()
+
   return (
     <div
       className={`rounded-2xl border ${className}`}
@@ -677,20 +738,33 @@ function AddForm({ branches, onAdd }) {
   }))
 
   const { isDark } = useTheme()
-  const [form, setForm] = useState({ branch: '', devices: [], printerType: '', mode: '' })
+  const [form, setForm] = useState({
+    branch: '',
+    devices: [],
+    printerType: '',
+    mode: '',
+  })
   const [submitted, setSubmitted] = useState(false)
   const [success, setSuccess] = useState(false)
   const [fetchedDevices, setFetchedDevices] = useState([])
-  const [selectedDevices, setSelectedDevices] = useState([]);
-  const [trackedEventIds, setTrackedEventIds] = useState([]);
-  const isTracking = trackedEventIds.length > 0;
+  const [selectedDevices, setSelectedDevices] = useState([])
+  const [trackedEventIds, setTrackedEventIds] = useState([])
+  const isTracking = trackedEventIds.length > 0
 
   const set = k => v =>
-    setForm(f => ({ ...f, [k]: v, ...(k === 'branch' ? { devices: [] } : {}) }))
+    setForm(f => ({
+      ...f,
+      [k]: v,
+      ...(k === 'branch' ? { devices: [] } : {}),
+    }))
 
   const deviceOptions = (fetchedDevices || []).map(device => {
     if (typeof device === 'string' || typeof device === 'number') {
-      return { value: String(device), label: String(device), status: null }
+      return {
+        value: String(device),
+        label: String(device),
+        status: null,
+      }
     }
 
     const value =
@@ -703,72 +777,88 @@ function AddForm({ branches, onAdd }) {
       device?.value ??
       ''
 
-    const status =
-      device?.agentStatus ?? device?.status ?? null
+    const status = device?.agentStatus ?? device?.status ?? null
 
-    return { value, label: value, status }
+    return {
+      value,
+      label: value,
+      status,
+    }
   })
 
   const modeOptions = [
     { value: 'Allow', label: 'Allow' },
     { value: 'Prevent', label: 'Prevent' },
   ]
-  const isValid = form.branch && selectedDevices.length > 0 && form.mode
+
+  const isValid =
+    form.branch &&
+    selectedDevices.length > 0 &&
+    form.mode
 
   const handleSubmit = async () => {
-    setSubmitted(true);
-    if (!isValid || isTracking) return;
+    setSubmitted(true)
+
+    if (!isValid || isTracking) return
 
     try {
       const response = await dashboardService.addPrinterPolicy({
         branch: form.branch,
         devices: selectedDevices,
         mode: form.mode,
-      });
+      })
 
-      const body = response?.data;
-      const eventIds = Array.isArray(body) ? body : Array.isArray(body?.data) ? body.data : [];
+      const body = response?.data
+      const eventIds = Array.isArray(body)
+        ? body
+        : Array.isArray(body?.data)
+          ? body.data
+          : []
 
       if (eventIds.length > 0) {
-        setTrackedEventIds(eventIds);
+        setTrackedEventIds(eventIds)
       } else {
         await showAlert({
-          icon: "error",
-          title: "Policy Failed",
-          text: response?.message || "Error sending policy",
-          confirmButtonText: "Cancel",
-        });
+          icon: 'error',
+          title: 'Policy Failed',
+          text: response?.message || 'Error sending policy',
+          confirmButtonText: 'Cancel',
+        })
       }
     } catch (error) {
-      console.error("Error adding USB policy:", error);
+      console.error('Error adding printer policy:', error)
+
       await showAlert({
-        icon: "error",
-        title: "Policy Failed",
-        text: error?.response?.data?.message || "Error sending policy",
-        confirmButtonText: "Cancel",
-      });
+        icon: 'error',
+        title: 'Policy Failed',
+        text:
+          error?.response?.data?.message ||
+          'Error sending policy',
+        confirmButtonText: 'Cancel',
+      })
     }
-  };
+  }
 
   const handleTrackerClose = async () => {
-    setTrackedEventIds([]);
-    handleReset();
-    if (onAdd) await onAdd();
-  };
+    setTrackedEventIds([])
+    handleReset()
+
+    if (onAdd) await onAdd()
+  }
 
   const handleReset = () => {
     setForm({
-      branch: "",
-      device: "",
-      printerType: "",
-      mode: "",
-    });
+      branch: '',
+      devices: [],
+      printerType: '',
+      mode: '',
+    })
 
-    setSelectedDevices([]);
-    setFetchedDevices([]);
-    setSubmitted(false);
-    setSuccess(false);
-  };
+    setSelectedDevices([])
+    setFetchedDevices([])
+    setSubmitted(false)
+    setSuccess(false)
+  }
 
   const labelCls = `block text-[11px] font-semibold uppercase tracking-wider mb-1.5
                     ${isDark ? 'text-slate-500' : 'text-slate-400'}`
@@ -779,9 +869,11 @@ function AddForm({ branches, onAdd }) {
     setFetchedDevices([])
 
     try {
-      const DevicesOfBranches = await dashboardService.getDevicesByBranch(branch)
+      const DevicesOfBranches =
+        await dashboardService.getDevicesByBranch(branch)
+
       setFetchedDevices(DevicesOfBranches.data || [])
-    } catch (err) {~
+    } catch (err) {
       console.error('Error loading devices:', err)
       setFetchedDevices([])
     }
@@ -793,8 +885,12 @@ function AddForm({ branches, onAdd }) {
         <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-5 mb-6">
           <div>
             <label className={labelCls}>
-              Branch Name <span className="text-rose-500 normal-case tracking-normal">*</span>
+              Branch Name{' '}
+              <span className="text-rose-500 normal-case tracking-normal">
+                *
+              </span>
             </label>
+
             <Dropdown
               value={form.branch}
               onChange={handleBranchChange}
@@ -803,12 +899,20 @@ function AddForm({ branches, onAdd }) {
               searchable
               error={submitted && !form.branch}
             />
-            {submitted && !form.branch && <p className="text-[10px] text-rose-500 mt-1  ">Required</p>}
+
+            {submitted && !form.branch && (
+              <p className="text-[10px] text-rose-500 mt-1">
+                Required
+              </p>
+            )}
           </div>
 
           <div>
             <label className={labelCls}>
-              Device Name <span className="text-rose-500 normal-case tracking-normal">*</span>
+              Device Name{' '}
+              <span className="text-rose-500 normal-case tracking-normal">
+                *
+              </span>
             </label>
 
             <MultiSelectDropdown
@@ -816,7 +920,9 @@ function AddForm({ branches, onAdd }) {
               onChange={setSelectedDevices}
               options={deviceOptions}
               placeholder={
-                form.branch ? "Select Device" : "Select branch first"
+                form.branch
+                  ? 'Select Device'
+                  : 'Select branch first'
               }
               disabled={!form.branch}
               searchable
@@ -824,14 +930,20 @@ function AddForm({ branches, onAdd }) {
             />
 
             {submitted && selectedDevices.length === 0 && (
-              <p className="text-[10px] text-rose-500 mt-1">Required</p>
+              <p className="text-[10px] text-rose-500 mt-1">
+                Required
+              </p>
             )}
           </div>
 
           <div>
             <label className={labelCls}>
-              Mode of Access <span className="text-rose-500 normal-case tracking-normal">*</span>
+              Mode of Access{' '}
+              <span className="text-rose-500 normal-case tracking-normal">
+                *
+              </span>
             </label>
+
             <Dropdown
               value={form.mode}
               onChange={set('mode')}
@@ -839,12 +951,21 @@ function AddForm({ branches, onAdd }) {
               placeholder="Select Mode"
               error={submitted && !form.mode}
             />
-            {submitted && !form.mode && <p className="text-[10px] text-rose-500 mt-1">Required</p>}
+
+            {submitted && !form.mode && (
+              <p className="text-[10px] text-rose-500 mt-1">
+                Required
+              </p>
+            )}
           </div>
         </div>
 
         <div className="flex items-center justify-end gap-3">
-          <GlassButton onClick={handleReset} variant="default" className="px-4 py-2">
+          <GlassButton
+            onClick={handleReset}
+            variant="default"
+            className="px-4 py-2"
+          >
             <RotateCcw size={13} /> Reset
           </GlassButton>
 
@@ -883,6 +1004,7 @@ function PolicyTable({ policies, onDelete }) {
 
   const filtered = policies.filter(p => {
     const q = search.toLowerCase()
+
     return (
       (!q ||
         String(p.branch || '').toLowerCase().includes(q) ||
@@ -892,8 +1014,13 @@ function PolicyTable({ policies, onDelete }) {
   })
 
   const thCls = `text-left text-[11px] font-semibold uppercase tracking-wider px-4 py-3
-                 ${isDark ? 'text-slate-500 border-b border-white/[0.06]' : 'text-slate-400 border-b border-slate-100'}`
-  const tdCls = `px-4 py-3 text-[12px] ${isDark ? 'text-slate-300' : 'text-slate-700'}`
+                 ${isDark
+                   ? 'text-slate-500 border-b border-white/[0.06]'
+                   : 'text-slate-400 border-b border-slate-100'}`
+
+  const tdCls = `px-4 py-3 text-[12px] ${
+    isDark ? 'text-slate-300' : 'text-slate-700'
+  }`
 
   const filterOptions = [
     { value: '', label: 'All Modes' },
@@ -903,15 +1030,25 @@ function PolicyTable({ policies, onDelete }) {
 
   return (
     <GlassCard className="overflow-hidden">
-      <div className={`flex items-center justify-between gap-3 px-5 py-4 border-b
-                       ${isDark ? 'border-white/[0.06]' : 'border-slate-100'}`}>
+      <div
+        className={`flex items-center justify-between gap-3 px-5 py-4 border-b
+          ${isDark ? 'border-white/[0.06]' : 'border-slate-100'}`}
+      >
         <div className="flex items-center gap-2">
           <ShieldCheck size={15} className="text-[#7094ff]" />
-          <span className={`text-[13px] font-semibold ${isDark ? 'text-slate-200' : 'text-slate-700'}`}>
+
+          <span
+            className={`text-[13px] font-semibold ${
+              isDark ? 'text-slate-200' : 'text-slate-700'
+            }`}
+          >
             Printer Policies
           </span>
-          <span className="ml-1 px-2 py-0.5 rounded-full text-[10px] font-bold
-                           bg-[#7094ff]/15 text-[#7094ff] border border-[#7094ff]/20">
+
+          <span
+            className="ml-1 px-2 py-0.5 rounded-full text-[10px] font-bold
+              bg-[#7094ff]/15 text-[#7094ff] border border-[#7094ff]/20"
+          >
             {filtered.length}
           </span>
         </div>
@@ -919,20 +1056,32 @@ function PolicyTable({ policies, onDelete }) {
         <div className="flex items-center gap-2">
           <div
             className={`relative flex items-center rounded-xl border text-[12px]
-                        ${isDark ? 'border-white/[0.08]' : 'border-slate-200/80'}`}
+              ${isDark
+                ? 'border-white/[0.08]'
+                : 'border-slate-200/80'}`}
             style={{
-              background: isDark ? 'rgba(255,255,255,0.04)' : 'rgba(255,255,255,0.72)',
+              background: isDark
+                ? 'rgba(255,255,255,0.04)'
+                : 'rgba(255,255,255,0.72)',
               backdropFilter: 'blur(16px)',
               WebkitBackdropFilter: 'blur(16px)',
             }}
           >
-            <Search size={12} className={`absolute left-2.5 ${isDark ? 'text-slate-500' : 'text-slate-400'}`} />
+            <Search
+              size={12}
+              className={`absolute left-2.5 ${
+                isDark ? 'text-slate-500' : 'text-slate-400'
+              }`}
+            />
+
             <input
               value={search}
               onChange={e => setSearch(e.target.value)}
               placeholder="Search..."
               className={`bg-transparent pl-7 pr-3 py-1.5 outline-none w-36
-                          ${isDark ? 'text-slate-300 placeholder-slate-600' : 'text-slate-700 placeholder-slate-400'}`}
+                ${isDark
+                  ? 'text-slate-300 placeholder-slate-600'
+                  : 'text-slate-700 placeholder-slate-400'}`}
             />
           </div>
 
@@ -948,7 +1097,11 @@ function PolicyTable({ policies, onDelete }) {
       </div>
 
       {filtered.length === 0 ? (
-        <div className={`py-16 text-center text-[13px] ${isDark ? 'text-slate-600' : 'text-slate-400'}`}>
+        <div
+          className={`py-16 text-center text-[13px] ${
+            isDark ? 'text-slate-600' : 'text-slate-400'
+          }`}
+        >
           No printer policies found.
         </div>
       ) : (
@@ -960,7 +1113,9 @@ function PolicyTable({ policies, onDelete }) {
             <thead
               className="sticky top-0 z-10"
               style={{
-                background: isDark ? '#020617' : 'rgba(255,255,255,0.98)',
+                background: isDark
+                  ? '#020617'
+                  : 'rgba(255,255,255,0.98)',
               }}
             >
               <tr>
@@ -971,27 +1126,44 @@ function PolicyTable({ policies, onDelete }) {
                 <th className={`${thCls} text-right`}>Action</th>
               </tr>
             </thead>
+
             <tbody>
               {filtered.map((p, i) => (
                 <tr
                   key={p.id}
                   className={`border-b last:border-b-0 transition-colors duration-150
-                              ${isDark
+                    ${isDark
                       ? 'border-white/[0.04] hover:bg-[#2e2e2e]'
                       : 'border-slate-50 hover:bg-slate-50/60'}`}
                 >
-                  <td className={`${tdCls} text-[11px] ${isDark ? 'text-slate-600' : 'text-slate-400'}`}>{i + 1}</td>
+                  <td
+                    className={`${tdCls} text-[11px] ${
+                      isDark ? 'text-slate-600' : 'text-slate-400'
+                    }`}
+                  >
+                    {i + 1}
+                  </td>
+
                   <td className={tdCls}>{p.branch}</td>
-                  <td className={`${tdCls} font-mono text-[11px] ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>
+
+                  <td
+                    className={`${tdCls} font-mono text-[11px] ${
+                      isDark ? 'text-slate-400' : 'text-slate-500'
+                    }`}
+                  >
                     {p.ipAddress}
                   </td>
-                  <td className={tdCls}><Badge mode={p.allowPrevent} /></td>
+
+                  <td className={tdCls}>
+                    <Badge mode={p.allowPrevent} />
+                  </td>
+
                   <td className={`${tdCls} text-right`}>
                     <button
                       onClick={() => onDelete(p.id)}
                       className="w-7 h-7 rounded-lg flex items-center justify-center ml-auto
-                                 text-slate-400 hover:text-rose-500 hover:bg-rose-500/10
-                                 transition-all duration-150"
+                        text-slate-400 hover:text-rose-500 hover:bg-rose-500/10
+                        transition-all duration-150"
                     >
                       <Trash2 size={13} />
                     </button>
@@ -1011,6 +1183,7 @@ function PolicyTable({ policies, onDelete }) {
 ───────────────────────────────────────────────────────────── */
 function TabBar({ active, onChange }) {
   const { isDark } = useTheme()
+
   const tabs = [
     { id: 'add', label: 'Add Policy', icon: Plus },
     { id: 'view', label: 'View Policies', icon: Eye },
@@ -1020,10 +1193,14 @@ function TabBar({ active, onChange }) {
     <div
       className="inline-flex items-center gap-1.5 rounded-2xl p-1.5 mb-6 border"
       style={{
-        background: isDark ? '#020617' : 'rgba(255,255,255,0.60)',
+        background: isDark
+          ? '#020617'
+          : 'rgba(255,255,255,0.60)',
         backdropFilter: 'blur(20px)',
         WebkitBackdropFilter: 'blur(20px)',
-        borderColor: isDark ? 'rgba(255,255,255,0.07)' : 'rgba(203,213,225,0.70)',
+        borderColor: isDark
+          ? 'rgba(255,255,255,0.07)'
+          : 'rgba(203,213,225,0.70)',
         boxShadow: isDark
           ? '0 4px 16px rgba(0,0,0,0.40)'
           : '0 4px 16px rgba(148,163,184,0.15)',
@@ -1032,6 +1209,7 @@ function TabBar({ active, onChange }) {
       {tabs.map(t => {
         const Icon = t.icon
         const isActive = active === t.id
+
         return (
           <GlassButton
             key={t.id}
@@ -1068,8 +1246,13 @@ export default function PrinterControl() {
         dashboardService.getBranch(),
         dashboardService.getPrinterPolicies(),
       ])
+
       setBranches(ALLBranch.data || [])
-      setPolicies(Array.isArray(PrinterPolicies.data) ? PrinterPolicies.data : [])
+      setPolicies(
+        Array.isArray(PrinterPolicies.data)
+          ? PrinterPolicies.data
+          : []
+      )
     } catch (err) {
       console.error('Error loading printer data:', err)
       setBranches([])
@@ -1090,6 +1273,7 @@ export default function PrinterControl() {
       confirmButtonText: 'Delete',
       cancelButtonText: 'Cancel',
     })
+
     if (!confirmed) return
 
     try {
@@ -1097,10 +1281,13 @@ export default function PrinterControl() {
       setPolicies(prev => prev.filter(p => p.id !== id))
     } catch (err) {
       console.error('Error deleting printer policy:', err)
+
       await showAlert({
         icon: 'error',
         title: 'Delete Failed',
-        text: err?.response?.data?.message || 'Could not delete the policy.',
+        text:
+          err?.response?.data?.message ||
+          'Could not delete the policy.',
         confirmButtonText: 'OK',
       })
     }
@@ -1108,50 +1295,76 @@ export default function PrinterControl() {
 
   return (
     <div className="w-full">
-      <br />
 
-      {/* Page header — now wrapped in a GlassCard "box" */}
-      <GlassCard className="px-6 py-4 mb-6">
-        <div className="flex items-start justify-between">
-          <div className="flex items-center gap-3">
-            <div
-              className="w-10 h-10 rounded-2xl flex items-center justify-center"
-              style={{
-                background: 'rgba(112,148,255,0.15)',
-                border: '1px solid rgba(112,148,255,0.25)',
-                backdropFilter: 'blur(12px)',
-                WebkitBackdropFilter: 'blur(12px)',
-              }}
-            >
-              <Printer size={18} className="text-[#7094ff]" />
-            </div>
-            <div>
-              <h2 className={`font-display font-bold text-lg leading-tight
-                              ${isDark ? 'text-slate-100' : 'text-slate-800'}`}>
-                Printer Control
-              </h2>
-              <p className={`text-[11px] mt-0.5 ${isDark ? 'text-slate-500' : 'text-slate-400'}`}>
-                Manage printer access policies across endpoints
-              </p>
-            </div>
+      {/* Page Header — no surrounding GlassCard */}
+      <div className="flex items-center justify-between gap-4 mb-6">
+
+        {/* Title and Description */}
+        <div className="flex items-center gap-3">
+          <div
+            className="w-10 h-10 rounded-2xl flex items-center justify-center shrink-0"
+            style={{
+              background: 'rgba(112,148,255,0.15)',
+              border: '1px solid rgba(112,148,255,0.25)',
+              backdropFilter: 'blur(12px)',
+              WebkitBackdropFilter: 'blur(12px)',
+            }}
+          >
+            <Printer size={18} className="text-[#7094ff]" />
           </div>
 
-          {/* Stats chips */}
-          <div className="hidden sm:flex items-center gap-2">
-            <GlassButton variant="chip_allow" className="px-3 py-1.5 text-[11px] font-semibold cursor-default">
-              {policies.filter(p => p.allowPrevent === 'Allow').length} Allowed
-            </GlassButton>
-            <GlassButton variant="chip_prevent" className="px-3 py-1.5 text-[11px] font-semibold cursor-default">
-              {policies.filter(p => p.allowPrevent === 'Prevent').length} Prevented
-            </GlassButton>
+          <div>
+            <h2
+              className={`font-display font-bold text-lg leading-tight ${
+                isDark ? 'text-slate-100' : 'text-slate-800'
+              }`}
+            >
+              Printer Control
+            </h2>
+
+            <p
+              className={`text-[11px] mt-0.5 ${
+                isDark ? 'text-slate-500' : 'text-slate-400'
+              }`}
+            >
+              Manage printer access policies across endpoints
+            </p>
           </div>
         </div>
-      </GlassCard>
+
+        {/* Allowed / Prevented Counters — Right Side */}
+        <div className="flex items-center gap-2 shrink-0">
+          <GlassButton
+            variant="chip_allow"
+            className="px-3 py-1.5 text-[11px] font-semibold cursor-default"
+          >
+            {policies.filter(p => p.allowPrevent === 'Allow').length} Allowed
+          </GlassButton>
+
+          <GlassButton
+            variant="chip_prevent"
+            className="px-3 py-1.5 text-[11px] font-semibold cursor-default"
+          >
+            {policies.filter(p => p.allowPrevent === 'Prevent').length} Prevented
+          </GlassButton>
+        </div>
+      </div>
 
       <TabBar active={tab} onChange={setTab} />
 
-      {tab === 'add' && <AddForm branches={branches} onAdd={handleAdd} />}
-      {tab === 'view' && <PolicyTable policies={policies} onDelete={handleDelete} />}
+      {tab === 'add' && (
+        <AddForm
+          branches={branches}
+          onAdd={handleAdd}
+        />
+      )}
+
+      {tab === 'view' && (
+        <PolicyTable
+          policies={policies}
+          onDelete={handleDelete}
+        />
+      )}
     </div>
   )
 }

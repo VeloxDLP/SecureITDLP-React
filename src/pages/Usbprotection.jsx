@@ -1337,61 +1337,57 @@ export default function PrinterControl() {
 
   return (
     <div className="w-full">
-      <br />
-
-      {/* PAGE HEADER - NOW WRAPPED IN A GLASS CARD (BOX) */}
-      <GlassCard className="px-6 py-4 mb-6">
-        <div className="flex items-start justify-between">
-          <div className="flex items-center gap-3">
-            <div
-              className="w-10 h-10 rounded-2xl flex items-center justify-center"
-              style={{
-                background: "rgba(112,148,255,0.15)",
-                border: "1px solid rgba(112,148,255,0.25)",
-                backdropFilter: "blur(12px)",
-              }}
-            >
-              <Printer size={18} className="text-[#7094ff]" />
-            </div>
-
-            <div>
-              <h2
-                className={`
-                  font-display font-bold text-lg leading-tight
-                  ${isDark ? "text-slate-100" : "text-slate-800"}
-                `}
-              >
-                USB Protection
-              </h2>
-              <p
-                className={`
-                  text-[11px] mt-0.5
-                  ${isDark ? "text-slate-500" : "text-slate-400"}
-                `}
-              >
-                Manage USB access policies across endpoints
-              </p>
-            </div>
+      {/* PAGE HEADER */}
+      <div className="flex items-center justify-between gap-4 mb-6">
+        <div className="flex items-center gap-3 min-w-0">
+          <div
+            className="w-10 h-10 rounded-2xl flex items-center justify-center shrink-0"
+            style={{
+              background: "rgba(112,148,255,0.15)",
+              border: "1px solid rgba(112,148,255,0.25)",
+              backdropFilter: "blur(12px)",
+            }}
+          >
+            <Printer size={18} className="text-[#7094ff]" />
           </div>
 
-          {/* STATS */}
-          <div className="hidden sm:flex items-center gap-2">
-            <GlassButton
-              variant="chip_allow"
-              className="px-3 py-1.5 text-[11px] font-semibold cursor-default"
+          <div className="min-w-0">
+            <h2
+              className={`
+                font-display font-bold text-lg leading-tight
+                ${isDark ? "text-slate-100" : "text-slate-800"}
+              `}
             >
-              {allowedCount} Allowed
-            </GlassButton>
-
-            <GlassButton
-              variant="chip_prevent"
-              className="px-3 py-1.5 text-[11px] font-semibold cursor-default"
+              USB Protection
+            </h2>
+            <p
+              className={`
+                text-[11px] mt-0.5
+                ${isDark ? "text-slate-500" : "text-slate-400"}
+              `}
             >
-              {preventedCount} Prevented
-            </GlassButton>
+              Manage USB access policies across endpoints
+            </p>
           </div>
         </div>
-      </GlassCard>
+
+        {/* STATS - RIGHT SIDE */}
+        <div className="flex items-center justify-end gap-2 shrink-0">
+          <GlassButton
+            variant="chip_allow"
+            className="px-3 py-1.5 text-[11px] font-semibold cursor-default"
+          >
+            {allowedCount} Allowed
+          </GlassButton>
+
+          <GlassButton
+            variant="chip_prevent"
+            className="px-3 py-1.5 text-[11px] font-semibold cursor-default"
+          >
+            {preventedCount} Prevented
+          </GlassButton>
+        </div>
+      </div>
 
       <TabBar active={tab} onChange={setTab} />
 

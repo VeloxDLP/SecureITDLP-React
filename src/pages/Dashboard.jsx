@@ -1283,7 +1283,7 @@ export default function Dashboard() {
 
       const responses = await Promise.all(
         types.map((eventType) =>
-          dashboardService.getEventWiseModalData(eventType)
+          dashboardService.getEventWiseModalData(eventType,'Windows')
         )
       )
 
@@ -1563,9 +1563,9 @@ export default function Dashboard() {
         UpDownDetails,
       ] = await Promise.all([
 
-        dashboardService.getEndpointStatus(),
+       dashboardService.getEndpointStatus('Windows'),
 
-        dashboardService.getIncidentSummary(),
+        dashboardService.getIncidentSummary('Windows'),
 
         dashboardService.getFileTypeIncident(),
 
@@ -1585,7 +1585,7 @@ export default function Dashboard() {
 
         dashboardService.getPreventedApplication(),
 
-        dashboardService.getViewDevice(),
+       dashboardService.getViewDevice("Windows"),
 
       ])
 

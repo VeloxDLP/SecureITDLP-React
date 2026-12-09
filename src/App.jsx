@@ -31,6 +31,7 @@ import Devicepolicy from './pages/Device/Devicepolicy.jsx'
 import SelfProtection from './pages/SelfProtection/SelfProtection.jsx'
 import UsbEncryption from './pages/USBEncryption/UsbEncryption.jsx'
 import EndpointPolicyDashboard from './pages/DeviceActivePolicy/DeviceActivePolicy.jsx'
+import USBExtra from './pages/USBEncryption/USBExtra.jsx'
 
 // import ViewApplication from "./pages/ViewApplication/ViewApplication.jsx";
 // import DriveControl from './pages/DriveControl.jsx'
@@ -101,6 +102,7 @@ function AppRoutes() {
 
         <Route path="remediation" element={<PlaceholderPage title="File Remediation" />} />
          <Route path="Devicepolicy" element={<Devicepolicy></Devicepolicy>}/>
+         <Route path="USBExtra" element={<USBExtra></USBExtra>}/>
         <Route path="DeviceDetails" element={<DriveDetail></DriveDetail>} />
         <Route path="Reports" element={<Reports></Reports>} />
         <Route path="Setting" element={<Setting></Setting>} />

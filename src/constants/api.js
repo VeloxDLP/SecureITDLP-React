@@ -15,7 +15,8 @@ export const API_ENDPOINTS = {
   },
 
   DASHBOARD: {
-    ENDPOINT_STATUS: "/DeviceManager/agentStatusCounts",
+ ENDPOINT_STATUS: "/DeviceManager/agentStatusCounts",
+ VIEW_DEVICE:"/DeviceManager/EndpointStatusModal",
     EVENT_WISE_MODAL_DATA: '/NetworkDLP/EventWiseModalData',
     INCIDENT_SUMMARY: "/NetworkDLP/eventWiseCount",
     ORGANIZATION_INCIDENT: "/Dashboard/organizationIncident",
@@ -79,10 +80,11 @@ APPLICATION_CONTROL:{
 
 USB_Policy: {
   USB_Policy: "/UsbProtection/getUsbPolicies",
-  ADD_USB_POLICY:"/UsbProtection/addUsbPolicy",
-  ADD_USB_ENCRYPTION_POLICY:"/UsbProtection/addUsbEncryptionPolicy"
+  ADD_USB_POLICY: "/UsbProtection/addUsbPolicy",
+  ADD_USB_ENCRYPTION_POLICY: "/UsbProtection/addUsbEncryptionPolicy",
+  GET_USB_ENCRYPTION_STATE: "/UsbProtection/getUsbEncryptionState",
+  ADD_USB_BULK_UPLOAD: "/UsbProtection/addUsbBulkUpload",
 },
-
 Drive_Control: {
   Drive_Policy: "/DrivePolicy/getDrivePolicies",
   ADD_DRIVE_POLICY:"/DrivePolicy/addDrivePolicy"

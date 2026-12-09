@@ -104,6 +104,15 @@ const NAV = [
         icon: FileLock,
         path: '/UsbEncryption', 
       },
+
+    {
+      label: 'USB VID',
+      icon: Settings,
+      path: '/USBExtra',
+      scope: '/usb',
+    },
+
+
     ],
 } ,
   {
@@ -158,12 +167,12 @@ const NAV = [
   },
 
 
-  {
-    label: 'OS Dashboard',
-    icon: Network,
-    path: '/OSDashboard',
-    scope: '/OSDashboard',
-  },
+  // {
+  //   label: 'OS Dashboard',
+  //   icon: Network,
+  //   path: '/OSDashboard',
+  //   scope: '/OSDashboard',
+  // },
 
   {
     label: 'Self Protection',
@@ -172,6 +181,8 @@ const NAV = [
     scope: '/SelfProtection',
   },
 
+
+  
   // {
   //   label: 'USB Encryption',
   //   icon: Usb,

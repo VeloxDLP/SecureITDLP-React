@@ -1322,4 +1322,3 @@ function ApplyNetworkPolicy() {
 }
 
 export default ApplyNetworkPolicy;
-

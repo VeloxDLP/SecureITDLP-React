@@ -1382,43 +1382,50 @@ export default function WebsiteProtection() {
 
   return (
     <div className="w-full">
-      <br />
-
-      {/* Page header — now wrapped in a GlassCard "box" */}
-      <GlassCard className="px-6 py-4 mb-6">
-        <div className="flex items-start justify-between">
-          <div className="flex items-center gap-3">
-            <div
-              className="w-10 h-10 rounded-2xl flex items-center justify-center"
-              style={{
-                background: 'rgba(112,148,255,0.15)',
-                border: '1px solid rgba(112,148,255,0.25)',
-                backdropFilter: 'blur(12px)',
-                WebkitBackdropFilter: 'blur(12px)',
-              }}
-            >
-              <Globe size={18} className="text-[#7094ff]" />
-            </div>
-            <div>
-              <h2 className={`font-display font-bold text-lg leading-tight
-                              ${isDark ? 'text-slate-100' : 'text-slate-800'}`}>
-                Website Protection
-              </h2>
-              <p className={`text-[11px] mt-0.5 ${isDark ? 'text-slate-500' : 'text-slate-400'}`}>
-                Manage website access policies across endpoints
-              </p>
-            </div>
+      {/* Page Header */}
+      <div className="flex items-center justify-between gap-4 mb-6">
+        <div className="flex items-center gap-3">
+          <div
+            className="w-10 h-10 rounded-2xl flex items-center justify-center"
+            style={{
+              background: 'rgba(112,148,255,0.15)',
+              border: '1px solid rgba(112,148,255,0.25)',
+            }}
+          >
+            <Globe size={18} className="text-[#7094ff]" />
           </div>
-</div>
-        <div className="hidden sm:flex items-center gap-2">
-          <GlassButton variant="chip_allow" className="px-3 py-1.5 text-[11px] font-semibold cursor-default">
+
+          <div>
+            <h2 className={`font-display font-bold text-lg leading-tight ${
+              isDark ? 'text-slate-100' : 'text-slate-800'
+            }`}>
+              Website Protection
+            </h2>
+            <p className={`text-[11px] mt-0.5 ${
+              isDark ? 'text-slate-500' : 'text-slate-400'
+            }`}>
+              Manage website access policies across endpoints
+            </p>
+          </div>
+        </div>
+
+        {/* Allowed / Prevented - Right Side */}
+        <div className="flex items-center gap-2">
+          <GlassButton
+            variant="chip_allow"
+            className="px-3 py-1.5 text-[11px] font-semibold cursor-default"
+          >
             {policies.filter(p => p.mode === 'Allow' || p.modeOfAccess === 'Allow').length} Allowed
           </GlassButton>
-          <GlassButton variant="chip_prevent" className="px-3 py-1.5 text-[11px] font-semibold cursor-default">
+
+          <GlassButton
+            variant="chip_prevent"
+            className="px-3 py-1.5 text-[11px] font-semibold cursor-default"
+          >
             {policies.filter(p => p.mode === 'Prevent' || p.modeOfAccess === 'Prevent').length} Prevented
           </GlassButton>
         </div>
-      </GlassCard>
+      </div>
 
       <TabBar active={tab} onChange={setTab} />
       {tab === 'addwebsite' && <AddWebsite />}
