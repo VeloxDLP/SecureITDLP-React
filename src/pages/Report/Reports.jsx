@@ -847,6 +847,8 @@ export default function ReportCenter() {
       if (response?.success === false) {
         throw new Error(response?.message || "Could not fetch report");
       }
+      // alert(JSON.stringify(response));
+      console.log(JSON.stringify(response));
 
       const rows = Array.isArray(response?.data)
         ? response.data
