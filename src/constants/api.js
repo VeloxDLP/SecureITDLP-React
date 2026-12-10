@@ -84,6 +84,7 @@ USB_Policy: {
   ADD_USB_ENCRYPTION_POLICY: "/UsbProtection/addUsbEncryptionPolicy",
   GET_USB_ENCRYPTION_STATE: "/UsbProtection/getUsbEncryptionState",
   ADD_USB_BULK_UPLOAD: "/UsbProtection/addUsbBulkUpload",
+  GET_USB_BULK_UPLOAD_DETAILS: "/UsbProtection/getUsbBulkUploadDetails",
 },
 Drive_Control: {
   Drive_Policy: "/DrivePolicy/getDrivePolicies",

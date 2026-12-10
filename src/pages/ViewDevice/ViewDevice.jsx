@@ -31,7 +31,7 @@ export default function DeviceDashboard() {
     try {
       setLoading(true);
 
-      const response = await dashboardService.getViewDevice();
+      const response = await dashboardService.getViewDevice("Windows");
 
       console.log("Viewdevice", response.data);
 

@@ -398,9 +398,9 @@ const IncidentByChannel = ({
       return [
         "BRANCH",
         "HOST NAME",
-        "FILE PATH",
-        "FILE TYPE",
         "TIMESTAMP",
+        "FILE TYPE",
+        "FUNCTIONS",
       ];
     }
 

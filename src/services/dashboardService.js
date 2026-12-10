@@ -497,6 +497,12 @@ getIncidentByChannelModal: async (channel, osType) => {
     return data;
   },
 
+getUsbBulkUploadDetails: async () => {
+  const { data } = await axiosInstance.get(
+    API_ENDPOINTS.USB_Policy.GET_USB_BULK_UPLOAD_DETAILS
+  );
+  return data;
+},
 
 addUsbBulkUpload: async (payload) => {
   const response = await axiosInstance.post(

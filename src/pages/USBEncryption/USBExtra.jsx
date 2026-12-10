@@ -35,7 +35,9 @@ function StatusPill({ status }) {
       : "text-slate-400 border-slate-500/40 bg-slate-500/[0.08]";
 
   return (
-    <span className={`shrink-0 px-2 py-[1px] rounded-md text-[10px] font-bold uppercase border ${styles}`}>
+    <span
+      className={`shrink-0 px-2 py-[1px] rounded-md text-[10px] font-bold uppercase border ${styles}`}
+    >
       {status}
     </span>
   );
@@ -59,7 +61,10 @@ function MultiSelectDropdown({
 
   useEffect(() => {
     const handleOutsideClick = (event) => {
-      if (containerRef.current && !containerRef.current.contains(event.target)) {
+      if (
+        containerRef.current &&
+        !containerRef.current.contains(event.target)
+      ) {
         setOpen(false);
         setQuery("");
       }
@@ -150,7 +155,15 @@ function MultiSelectDropdown({
           ${open ? "ring-2 ring-[#7094ff]/20 border-[#7094ff]/60" : ""}
         `}
       >
-        <span className={values.length > 0 ? "" : isDark ? "text-slate-500" : "text-slate-400"}>
+        <span
+          className={
+            values.length > 0
+              ? ""
+              : isDark
+              ? "text-slate-500"
+              : "text-slate-400"
+          }
+        >
           {values.length > 0
             ? `${values.length} device${values.length !== 1 ? "s" : ""} selected`
             : placeholder}
@@ -167,13 +180,25 @@ function MultiSelectDropdown({
       {open && (
         <div
           className={`absolute top-full left-0 right-0 mt-1.5 z-[200] rounded-xl border overflow-hidden shadow-xl ${
-            isDark ? "bg-[#111827] border-[#334155]" : "bg-white border-slate-200"
+            isDark
+              ? "bg-[#111827] border-[#334155]"
+              : "bg-white border-slate-200"
           }`}
         >
           {searchable && (
-            <div className={`px-3 py-2 border-b ${isDark ? "border-white/[0.06]" : "border-slate-100"}`}>
+            <div
+              className={`px-3 py-2 border-b ${
+                isDark ? "border-white/[0.06]" : "border-slate-100"
+              }`}
+            >
               <div className="relative flex items-center">
-                <Search size={12} className={`absolute left-2.5 ${isDark ? "text-slate-500" : "text-slate-400"}`} />
+                <Search
+                  size={12}
+                  className={`absolute left-2.5 ${
+                    isDark ? "text-slate-500" : "text-slate-400"
+                  }`}
+                />
+
                 <input
                   autoFocus
                   value={query}
@@ -185,8 +210,13 @@ function MultiSelectDropdown({
                       : "bg-slate-50 border-slate-200 text-slate-700"
                   }`}
                 />
+
                 {query && (
-                  <button type="button" onClick={() => setQuery("")} className="absolute right-2 text-slate-400">
+                  <button
+                    type="button"
+                    onClick={() => setQuery("")}
+                    className="absolute right-2 text-slate-400"
+                  >
                     <X size={11} />
                   </button>
                 )}
@@ -194,7 +224,11 @@ function MultiSelectDropdown({
             </div>
           )}
 
-          <div className={`px-3 py-2.5 border-b ${isDark ? "border-white/[0.06]" : "border-slate-100"}`}>
+          <div
+            className={`px-3 py-2.5 border-b ${
+              isDark ? "border-white/[0.06]" : "border-slate-100"
+            }`}
+          >
             <button
               type="button"
               onClick={toggleSelectAll}
@@ -203,25 +237,33 @@ function MultiSelectDropdown({
               }`}
             >
               <span className="flex items-center gap-2">
-                <span className={`h-4 w-4 rounded border flex items-center justify-center ${
-                  allSelected
-                    ? "bg-[#7094ff] border-[#7094ff]"
-                    : isDark
-                    ? "border-slate-500"
-                    : "border-slate-300"
-                }`}>
+                <span
+                  className={`h-4 w-4 rounded border flex items-center justify-center ${
+                    allSelected
+                      ? "bg-[#7094ff] border-[#7094ff]"
+                      : isDark
+                      ? "border-slate-500"
+                      : "border-slate-300"
+                  }`}
+                >
                   {allSelected && <Check size={11} className="text-white" />}
                 </span>
+
                 {allSelected ? "Deselect all" : "Select all"}
               </span>
-              <span className="text-[10px] text-slate-500">{upCount} Up / {downCount} Down</span>
+
+              <span className="text-[10px] text-slate-500">
+                {upCount} Up / {downCount} Down
+              </span>
             </button>
           </div>
 
           <div className="max-h-52 overflow-y-auto py-1">
             {filteredOptions.length === 0 ? (
               <p className="px-4 py-3 text-[12px] text-center text-slate-500">
-                {normalizedOptions.length === 0 ? "No devices available" : "No results"}
+                {normalizedOptions.length === 0
+                  ? "No devices available"
+                  : "No results"}
               </p>
             ) : (
               filteredOptions.map((option, index) => {
@@ -241,9 +283,14 @@ function MultiSelectDropdown({
                     }`}
                   >
                     <span className="truncate">{option.label}</span>
+
                     <span className="flex items-center gap-2">
-                      {option.status && <StatusPill status={option.status} />}
-                      {selected && <Check size={13} className="text-[#7094ff]" />}
+                      {option.status && (
+                        <StatusPill status={option.status} />
+                      )}
+                      {selected && (
+                        <Check size={13} className="text-[#7094ff]" />
+                      )}
                     </span>
                   </button>
                 );
@@ -290,13 +337,17 @@ function Dropdown({
 
   useEffect(() => {
     const handler = (event) => {
-      if (containerRef.current && !containerRef.current.contains(event.target)) {
+      if (
+        containerRef.current &&
+        !containerRef.current.contains(event.target)
+      ) {
         setOpen(false);
         setQuery("");
       }
     };
 
     if (open) document.addEventListener("mousedown", handler);
+
     return () => document.removeEventListener("mousedown", handler);
   }, [open]);
 
@@ -326,21 +377,33 @@ function Dropdown({
           isDark ? "text-slate-200 bg-[#111827]" : "text-slate-800 bg-white"
         } disabled:opacity-40 disabled:cursor-not-allowed`}
       >
-        <span className={`truncate flex-1 ${
-          selected ? "" : isDark ? "text-slate-500" : "text-slate-400"
-        }`}>
+        <span
+          className={`truncate flex-1 ${
+            selected ? "" : isDark ? "text-slate-500" : "text-slate-400"
+          }`}
+        >
           {selected ? selected.label : placeholder}
         </span>
+
         <span className="flex items-center gap-2">
           {selected?.status && <StatusPill status={selected.status} />}
-          <ChevronDown size={12} className={`transition-transform ${open ? "rotate-180" : ""} text-slate-400`} />
+          <ChevronDown
+            size={12}
+            className={`transition-transform ${
+              open ? "rotate-180" : ""
+            } text-slate-400`}
+          />
         </span>
       </button>
 
       {open && (
-        <div className={`absolute top-full left-0 right-0 mt-1.5 z-[200] rounded-xl border overflow-hidden shadow-xl ${
-          isDark ? "bg-[#111827] border-white/[0.10]" : "bg-white border-slate-200"
-        }`}>
+        <div
+          className={`absolute top-full left-0 right-0 mt-1.5 z-[200] rounded-xl border overflow-hidden shadow-xl ${
+            isDark
+              ? "bg-[#111827] border-white/[0.10]"
+              : "bg-white border-slate-200"
+          }`}
+        >
           {searchable && (
             <div className="px-3 py-2 border-b border-white/[0.07]">
               <input
@@ -349,7 +412,9 @@ function Dropdown({
                 onChange={(event) => setQuery(event.target.value)}
                 placeholder="Search..."
                 className={`w-full px-3 py-2 text-[12px] rounded-lg outline-none ${
-                  isDark ? "bg-[#0b1220] text-slate-200" : "bg-slate-50 text-slate-700"
+                  isDark
+                    ? "bg-[#0b1220] text-slate-200"
+                    : "bg-slate-50 text-slate-700"
                 }`}
               />
             </div>
@@ -357,7 +422,9 @@ function Dropdown({
 
           <div className="max-h-52 overflow-y-auto py-1">
             {filtered.length === 0 ? (
-              <p className="px-4 py-3 text-center text-[12px] text-slate-500">No results</p>
+              <p className="px-4 py-3 text-center text-[12px] text-slate-500">
+                No results
+              </p>
             ) : (
               filtered.map((option, index) => (
                 <button
@@ -373,7 +440,10 @@ function Dropdown({
                   }`}
                 >
                   <span className="truncate">{option.label}</span>
-                  {option.value === value && <Check size={13} className="text-[#7094ff]" />}
+
+                  {option.value === value && (
+                    <Check size={13} className="text-[#7094ff]" />
+                  )}
                 </button>
               ))
             )}
@@ -402,11 +472,18 @@ function GlassButton({
       className: isDark
         ? "text-slate-300 hover:text-white border-white/[0.10]"
         : "text-slate-600 hover:text-slate-900 border-slate-300/70",
-      style: { background: isDark ? "rgba(255,255,255,0.06)" : "rgba(255,255,255,0.65)" },
+      style: {
+        background: isDark
+          ? "rgba(255,255,255,0.06)"
+          : "rgba(255,255,255,0.65)",
+      },
     },
     primary: {
       className: "text-white border-[#7094ff]/40",
-      style: { background: "rgba(112,148,255,0.85)", boxShadow: "0 4px 20px rgba(112,148,255,0.25)" },
+      style: {
+        background: "rgba(112,148,255,0.85)",
+        boxShadow: "0 4px 20px rgba(112,148,255,0.25)",
+      },
     },
     tab_active: {
       className: "text-white border-[#7094ff]/40",
@@ -448,11 +525,14 @@ function GlassButton({
 ========================================================= */
 function Badge({ mode }) {
   const normalMode = String(mode || "").toLowerCase();
-  const base = "inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold border";
+  const base =
+    "inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold border";
 
   if (normalMode === "allow") {
     return (
-      <span className={`${base} bg-emerald-500/10 text-emerald-500 border-emerald-500/20`}>
+      <span
+        className={`${base} bg-emerald-500/10 text-emerald-500 border-emerald-500/20`}
+      >
         <Check size={10} />
         Allow
       </span>
@@ -460,7 +540,9 @@ function Badge({ mode }) {
   }
 
   return (
-    <span className={`${base} bg-rose-500/10 text-rose-500 border-rose-500/20`}>
+    <span
+      className={`${base} bg-rose-500/10 text-rose-500 border-rose-500/20`}
+    >
       <AlertTriangle size={10} />
       Prevent
     </span>
@@ -479,7 +561,9 @@ function GlassCard({ children, className = "" }) {
       style={{
         background: isDark ? "#020617" : "rgba(255,255,255,0.95)",
         borderColor: isDark ? "rgba(255,255,255,0.07)" : "#e2e8f0",
-        boxShadow: isDark ? "0 4px 24px rgba(0,0,0,0.5)" : "0 2px 16px rgba(0,0,0,0.08)",
+        boxShadow: isDark
+          ? "0 4px 24px rgba(0,0,0,0.5)"
+          : "0 2px 16px rgba(0,0,0,0.08)",
       }}
     >
       {children}
@@ -509,7 +593,10 @@ function AddForm({ branches, onAdd }) {
 
   useEffect(() => {
     if (isTracking) {
-      trackerRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+      trackerRef.current?.scrollIntoView({
+        behavior: "smooth",
+        block: "start",
+      });
     }
   }, [isTracking]);
 
@@ -527,7 +614,11 @@ function AddForm({ branches, onAdd }) {
   const deviceOptions = (fetchedDevices || [])
     .map((device) => {
       if (typeof device === "string" || typeof device === "number") {
-        return { value: String(device), label: String(device), status: null };
+        return {
+          value: String(device),
+          label: String(device),
+          status: null,
+        };
       }
 
       const value =
@@ -627,7 +718,7 @@ function AddForm({ branches, onAdd }) {
     setSubmitted(false);
   };
 
-  /* SUBMIT USB BULK POLICY → POLICY STATUS TRACKER */
+  /* SUBMIT USB BULK POLICY -> POLICY STATUS TRACKER */
   const handleSubmit = async () => {
     setSubmitted(true);
 
@@ -648,6 +739,7 @@ function AddForm({ branches, onAdd }) {
       const response = await dashboardService.addUsbBulkUpload(payload);
 
       const body = response?.data;
+
       const eventIds = Array.isArray(body)
         ? body
         : Array.isArray(body?.data)
@@ -907,6 +999,7 @@ function PolicyTable({ policies, onDelete }) {
     const device = String(policy.deviceName || "");
     const mode = String(policy.modeAccess || policy.usbMode || "");
     const created = String(policy.ctime || policy.uploadTime || "");
+
     const vids = Array.isArray(policy.usbVids)
       ? policy.usbVids.join(",")
       : String(policy.usbVids || policy.usbVidList || "");
@@ -926,7 +1019,11 @@ function PolicyTable({ policies, onDelete }) {
   const thCls = `
     text-left text-[10px] font-semibold uppercase tracking-wider
     px-3 py-3 whitespace-nowrap sticky top-0 z-20
-    ${isDark ? "text-slate-500 border-b border-white/[0.07]" : "text-slate-400 border-b border-slate-100"}
+    ${
+      isDark
+        ? "text-slate-500 border-b border-white/[0.07]"
+        : "text-slate-400 border-b border-slate-100"
+    }
   `;
 
   const tdCls = `
@@ -942,32 +1039,45 @@ function PolicyTable({ policies, onDelete }) {
 
   return (
     <GlassCard className="overflow-hidden">
-      <div className={`flex items-center justify-between gap-3 px-5 py-3 border-b ${
-        isDark ? "border-white/[0.06]" : "border-slate-100"
-      }`}>
+      <div
+        className={`flex items-center justify-between gap-3 px-5 py-3 border-b ${
+          isDark ? "border-white/[0.06]" : "border-slate-100"
+        }`}
+      >
         <div className="flex items-center gap-2">
           <ShieldCheck size={14} className="text-[#7094ff]" />
-          <span className={`text-[13px] font-semibold ${
-            isDark ? "text-slate-200" : "text-slate-700"
-          }`}>
+
+          <span
+            className={`text-[13px] font-semibold ${
+              isDark ? "text-slate-200" : "text-slate-700"
+            }`}
+          >
             USB Policies
           </span>
+
           <span className="px-1.5 py-0.5 rounded-full text-[9px] font-bold bg-[#7094ff]/15 text-[#7094ff] border border-[#7094ff]/20">
             {filtered.length}
           </span>
         </div>
 
         <div className="flex items-center gap-2">
-          <div className={`relative flex items-center rounded-lg border ${
-            isDark ? "border-white/[0.08]" : "border-slate-200/80"
-          }`}>
+          <div
+            className={`relative flex items-center rounded-lg border ${
+              isDark
+                ? "border-white/[0.08]"
+                : "border-slate-200/80"
+            }`}
+          >
             <Search size={12} className="absolute left-2.5 text-slate-400" />
+
             <input
               value={search}
               onChange={(event) => setSearch(event.target.value)}
               placeholder="Search..."
               className={`bg-transparent pl-7 pr-2.5 py-1.5 outline-none w-36 text-[11px] ${
-                isDark ? "text-slate-300 placeholder-slate-600" : "text-slate-700 placeholder-slate-400"
+                isDark
+                  ? "text-slate-300 placeholder-slate-600"
+                  : "text-slate-700 placeholder-slate-400"
               }`}
             />
           </div>
@@ -984,9 +1094,11 @@ function PolicyTable({ policies, onDelete }) {
       </div>
 
       {filtered.length === 0 ? (
-        <div className={`py-12 text-center text-[12px] ${
-          isDark ? "text-slate-600" : "text-slate-400"
-        }`}>
+        <div
+          className={`py-12 text-center text-[12px] ${
+            isDark ? "text-slate-600" : "text-slate-400"
+          }`}
+        >
           No USB policies found.
         </div>
       ) : (
@@ -1001,7 +1113,7 @@ function PolicyTable({ policies, onDelete }) {
                 <th className={`${thCls} w-[12%]`}>MODE</th>
                 <th className={`${thCls} w-[16%]`}>USB VID</th>
                 <th className={`${thCls} w-[12%]`}>CREATED TIME</th>
-                <th className={`${thCls} w-[6%] text-right`}>ACTION</th>
+                {/* <th className={`${thCls} w-[6%] text-right`}>ACTION</th> */}
               </tr>
             </thead>
 
@@ -1021,13 +1133,32 @@ function PolicyTable({ policies, onDelete }) {
                     }`}
                   >
                     <td className={tdCls}>{index + 1}</td>
-                    <td className={tdCls}>{policy.branchName || "N/A"}</td>
-                    <td className={`${tdCls} font-mono`}>{policy.ipAddress || "N/A"}</td>
-                    <td className={tdCls}>{policy.deviceName || "N/A"}</td>
-                    <td className={tdCls}><Badge mode={policy.modeAccess || policy.usbMode} /></td>
-                    <td className={`${tdCls} font-mono whitespace-normal break-all`}>{vids}</td>
-                    <td className={tdCls}>{policy.ctime || policy.uploadTime || "N/A"}</td>
-                    <td className={`${tdCls} text-right`}>
+
+                    <td className={tdCls}>
+                      {policy.branchName || "N/A"}
+                    </td>
+
+                    <td className={`${tdCls} font-mono`}>
+                      {policy.ipAddress || "N/A"}
+                    </td>
+
+                    <td className={tdCls}>
+                      {policy.deviceName || "N/A"}
+                    </td>
+
+                    <td className={tdCls}>
+                      <Badge mode={policy.modeAccess || policy.usbMode} />
+                    </td>
+
+                    <td className={`${tdCls} font-mono whitespace-normal break-all`}>
+                      {vids}
+                    </td>
+
+                    <td className={tdCls}>
+                      {policy.ctime || policy.uploadTime || "N/A"}
+                    </td>
+
+                    {/* <td className={`${tdCls} text-right`}>
                       <button
                         type="button"
                         onClick={() => onDelete(policy)}
@@ -1036,7 +1167,7 @@ function PolicyTable({ policies, onDelete }) {
                       >
                         <Trash2 size={12} />
                       </button>
-                    </td>
+                    </td> */}
                   </tr>
                 );
               })}
@@ -1089,18 +1220,24 @@ export default function USBExtra() {
   const [policies, setPolicies] = useState([]);
   const [branches, setBranches] = useState([]);
 
+  /* LOAD BRANCHES AND USB BULK UPLOAD DETAILS */
   const loadPageData = async () => {
     try {
       const [allBranches, usbPolicies] = await Promise.all([
         dashboardService.getBranch(),
-        dashboardService.getUSBPolicies(),
+        dashboardService.getUsbBulkUploadDetails(),
       ]);
 
       console.log("Branches:", allBranches.data);
-      console.log("USB Policies:", usbPolicies.data);
+      console.log("USB Bulk Upload Details:", usbPolicies.data);
 
-      setBranches(allBranches.data || []);
-      setPolicies(Array.isArray(usbPolicies.data) ? usbPolicies.data : []);
+      setBranches(
+        Array.isArray(allBranches.data) ? allBranches.data : []
+      );
+
+      setPolicies(
+        Array.isArray(usbPolicies.data) ? usbPolicies.data : []
+      );
     } catch (error) {
       console.error("Error loading USB protection data:", error);
       setPolicies([]);
@@ -1108,31 +1245,41 @@ export default function USBExtra() {
     }
   };
 
+  /* LOAD DATA WHEN PAGE OPENS */
   useEffect(() => {
     loadPageData();
   }, []);
 
+  /* REMOVE ROW FROM DISPLAYED LIST ONLY */
   const handleDelete = (selectedPolicy) => {
-    // Removes the row from the displayed list only.
-    // Add a backend delete API if permanent deletion is required.
-    setPolicies((prev) => prev.filter((policy) => policy !== selectedPolicy));
+    setPolicies((prev) =>
+      prev.filter((policy) => policy !== selectedPolicy)
+    );
   };
 
+  /* REFRESH AFTER SUCCESSFUL POLICY SUBMISSION */
   const handleAdd = async () => {
     await loadPageData();
     setTab("view");
   };
 
+  /* ALLOWED POLICY COUNT */
   const allowedCount = policies.filter(
-    (policy) => String(policy.modeAccess || policy.usbMode || "").toLowerCase() === "allow"
+    (policy) =>
+      String(policy.modeAccess || policy.usbMode || "").toLowerCase() ===
+      "allow"
   ).length;
 
+  /* PREVENTED POLICY COUNT */
   const preventedCount = policies.filter(
-    (policy) => String(policy.modeAccess || policy.usbMode || "").toLowerCase() === "prevent"
+    (policy) =>
+      String(policy.modeAccess || policy.usbMode || "").toLowerCase() ===
+      "prevent"
   ).length;
 
   return (
     <div className="w-full">
+      {/* PAGE HEADER */}
       <div className="flex items-center justify-between gap-4 mb-6">
         <div className="flex items-center gap-3 min-w-0">
           <div
@@ -1147,35 +1294,59 @@ export default function USBExtra() {
           </div>
 
           <div className="min-w-0">
-            <h2 className={`font-display font-bold text-lg leading-tight ${
-              isDark ? "text-slate-100" : "text-slate-800"
-            }`}>
+            <h2
+              className={`font-display font-bold text-lg leading-tight ${
+                isDark ? "text-slate-100" : "text-slate-800"
+              }`}
+            >
               USB Bulk VID Management
             </h2>
-            <p className={`text-[11px] mt-0.5 ${
-              isDark ? "text-slate-500" : "text-slate-400"
-            }`}>
+
+            <p
+              className={`text-[11px] mt-0.5 ${
+                isDark ? "text-slate-500" : "text-slate-400"
+              }`}
+            >
               Manage USB access policies across endpoints
             </p>
           </div>
         </div>
 
+        {/* POLICY COUNTS */}
         <div className="flex items-center justify-end gap-2 shrink-0">
-          <GlassButton variant="chip_allow" className="px-3 py-1.5 text-[11px] font-semibold cursor-default">
+          <GlassButton
+            variant="chip_allow"
+            className="px-3 py-1.5 text-[11px] font-semibold cursor-default"
+          >
             {allowedCount} Allowed
           </GlassButton>
-          <GlassButton variant="chip_prevent" className="px-3 py-1.5 text-[11px] font-semibold cursor-default">
+
+          <GlassButton
+            variant="chip_prevent"
+            className="px-3 py-1.5 text-[11px] font-semibold cursor-default"
+          >
             {preventedCount} Prevented
           </GlassButton>
         </div>
       </div>
 
+      {/* TABS */}
       <TabBar active={tab} onChange={setTab} />
 
-      {tab === "add" && <AddForm branches={branches} onAdd={handleAdd} />}
+      {/* ADD POLICY */}
+      {tab === "add" && (
+        <AddForm
+          branches={branches}
+          onAdd={handleAdd}
+        />
+      )}
 
+      {/* VIEW POLICIES */}
       {tab === "view" && (
-        <PolicyTable policies={policies} onDelete={handleDelete} />
+        <PolicyTable
+          policies={policies}
+          onDelete={handleDelete}
+        />
       )}
     </div>
   );

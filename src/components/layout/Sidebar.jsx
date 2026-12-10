@@ -94,11 +94,11 @@ const NAV = [
     icon: Usb,
     scope: '/usb',
     children: [
-      {
-        label: 'USB Protection',
-        icon: Usb,
-        path: '/usb', 
-      },
+      // {
+      //   label: 'USB Protection',
+      //   icon: Usb,
+      //   path: '/usb', 
+      // },
       {
         label: 'USB Encryption',
         icon: FileLock,
@@ -106,7 +106,7 @@ const NAV = [
       },
 
     {
-      label: 'USB VID',
+      label: 'Usb Whitelisting',
       icon: Settings,
       path: '/USBExtra',
       scope: '/usb',
